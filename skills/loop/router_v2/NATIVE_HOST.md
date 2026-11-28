@@ -1,6 +1,6 @@
-# Native Work execution contract
+# Legion execution contract
 
-Use the user-facing instruction in `skills/skill-router/SKILL.md`. The trusted Work host calls `workLegion(tools, config).run(task)` with the original text and a private run directory. Self-contained conversational answers can use the stable Router's direct path. The Legion entry handles tasks with at least one real tool or discovered Skill.
+Use the user-facing instruction in `skills/skill-router/SKILL.md`. The Work adapter calls `workLegion(tools, config).run(task)` with the original text and a private run directory. Self-contained conversational answers can use the stable Router's direct path. The Legion entry handles tasks with at least one real tool or discovered Skill.
 
 ## Host boundary
 
@@ -23,3 +23,30 @@ The Work host must service model events while the runner waits. A bare Node proc
 Verification receives `{task,state,acceptance}` after all dispatch receipts have been recorded. The independently operated verifier checks current provider state, or immutable artifacts with authenticated references, and returns `{"checks":[{"id":"<criterion>","passed":true,"evidence":{"<observed field>":"<value>"}}]}`. Cover every criterion exactly once, and judge the original business objective as well as the individual checks. Retain the observation or comparator behind each decision. The runner validates the envelope and coverage. Semantic correctness and verifier independence require a separately trusted reader, comparator, or agent. Any missing or unsuccessful check yields `NOT_VERIFIED`.
 
 Reuse the same task and private session directory after an interruption. The launcher reads the durable checkpoint; completed tool and Skill steps stay complete. Model handoffs retain the Skill pin from selection. If the checkout's Skill no longer matches, restore the matching version or open a new run. Transport errors and recognized 408/429/500/502/503/504 responses permit one same-resource read retry. Provider backoffs beyond 60 seconds are left pending for the host. An uncertain write is never replayed by the runner. Only the authorized adapter's independent verification can reconcile it. The final result contains the original Legion state and summary plus the independent verdict. The inner state retains `COMPLETED_UNVERIFIED` for auditability.
+
+## Portable Node.js entry
+
+Load `portable_legion.js`, `legion_host.js` and `natural_host.js` from the same trusted revision. The portable entry uses Node.js 18+ and the same scheduling, receipts, retry, authorization and verification code as the Work entry. It has no dependency on Work code mode, shell execution, Python, a checkout at a specific path, or the Work mailbox.
+
+```js
+const {portableLegion} = require("./portable_legion");
+const runner = portableLegion({
+  tools: {
+    mcp__Parallel__web_search: args => connectedParallelSearch(args)
+  },
+  catalog: pinnedSkillCatalog,
+  select: request => currentAgentSelect(request),
+  readSkill: pin => trustedSkillSource(pin),
+  analyze: request => currentAgentAnalyze(request),
+  verify: request => independentReadOnlyVerifier(request),
+  checkpoint: state => privateCheckpointSave(state)
+});
+
+const result = await runner.run(originalTask, {state: savedState});
+```
+
+The host supplies the functions above. It can use its own model or agent and already-authorized connectors. The runner does not call a model service itself. For tool-only tasks use an empty catalog and omit Skill loading and analysis. A catalog entry needs a name, a path and the SHA-256 of the exact UTF-8 instructions. The runner compares the bytes against that pin before handing instructions to the model, including on resume. An omitted or nonpassing independent verifier yields `NOT_VERIFIED` on completion.
+
+Save any durable checkpoint atomically and enforce a single active owner per run. Omit the checkpoint for a read-only run without recovery. Host-reviewed `approvedAdapters` may expose additional tools. Writes require a durable checkpoint and an operation-specific `authorizeWrite` callback, plus the existing sink-side checks. Supply `verifyWrite` for uncertainty reconciliation. Task text and model output cannot grant any of these capabilities.
+
+Work-specific XLSX, SQLite, scoped Sheets and ATS helpers run through the Work adapter unless equivalent reviewed bindings are available in the new host. A scheduler can call the portable entry through its host integration. The scheduler still needs to provision Node.js, the model callbacks and the necessary authorized tools. Prompt-only clients can use the documented workflow with their own tools and should report whether the runtime actually ran.
