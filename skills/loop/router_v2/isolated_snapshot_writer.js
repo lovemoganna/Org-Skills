@@ -72,4 +72,29 @@ function isolatedSnapshotWriter(tools,scope) {
   };
   return {dispatch,verify};
 }
-if(typeof module!=="undefined")module.exports={snapshotKey,isolatedSnapshotWriter};
+
+// Host-approved isolated regression entry; not a production Sheets adapter.
+async function runIsolatedSnapshot({tools,scope,row,approve},session) {
+  if(typeof approve!=="function")throw Error("trusted operation-specific approval required");
+  if(!session||typeof session.id!=="string"||!session.id.trim())throw Error("stable session id required");
+  const frozen=JSON.parse(JSON.stringify(row)),key=snapshotKey(frozen);
+  const writer=isolatedSnapshotWriter(tools,scope);
+  const target="recruitment.isolated_snapshot";
+  const acceptedArgs=req=>req.target===target&&same(req.args,{row:frozen});
+  const proof=async request=>acceptedArgs(request)?writer.verify(request.args):{confirmed:false};
+  const {runPersistentLegion}=require("./persistent_legion");
+  const task=JSON.stringify({kind:"isolated_snapshot",spreadsheetId:scope.spreadsheetId,sheetId:scope.sheetId,key,row:frozen});
+  return runPersistentLegion({
+    tools:{mcp__Recruitment__isolated_snapshot:writer.dispatch},
+    approvedAdapters:{[target]:{names:["mcp__Recruitment__isolated_snapshot"],effect:"write",sinkAtomic:true,
+      check:d=>d?.ok===true&&d.key===key}},
+    select:async()=>({actions:[{kind:"tool",id:"snapshot",target,args:{row:frozen}}],
+      acceptance:[{id:"snapshot_readback",evidence_from:["snapshot"]}]}),
+    authorizeWrite:async req=>acceptedArgs(req)&&await approve({scope,key,row:JSON.parse(JSON.stringify(frozen))})===true,
+    verifyWrite:proof,
+    verify:async()=>{const observed=await writer.verify({row:frozen});return {checks:[{id:"snapshot_readback",
+      passed:observed.confirmed===true,evidence:observed.evidence}]};}
+  },{directory:session.directory,task,id:session.id});
+}
+if(typeof module!=="undefined")module.exports={snapshotKey,isolatedSnapshotWriter,runIsolatedSnapshot};
+
