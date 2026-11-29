@@ -19,6 +19,7 @@ function transition(spec,events){
  if(!spec||!Array.isArray(spec.states)||!spec.states.length||!spec.states.every(nonempty)||new Set(spec.states).size!==spec.states.length||!spec.states.includes(spec.initial)||!Array.isArray(spec.edges)||!Array.isArray(events))throw Error("invalid specification");
  const edges=new Map(),ids=new Set(),ops=new Set(),states=new Map(),violations=[];
  for(const e of spec.edges){if(!e||!spec.states.includes(e.from)||!spec.states.includes(e.to)||!nonempty(e.action)||typeof e.requires_evidence!=="boolean"||typeof e.requires_operation!=="boolean")throw Error("invalid edge");const key=JSON.stringify([e.from,e.action,e.to]);if(edges.has(key))throw Error("duplicate edge");edges.set(key,e)}
+ if(events.length===0)return {passed:false,violations:[{reason:"missing_trace"}],final_states:{},scope:"no observed transition; not verified"};
  for(const e of events){
   if(!e||!["id","entity","from","to","action"].every(k=>nonempty(e[k])))throw Error("invalid event");
   const current=states.get(e.entity)??spec.initial,edge=edges.get(JSON.stringify([e.from,e.action,e.to]));

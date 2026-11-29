@@ -14,6 +14,7 @@ function runTests(){
  const spec={states:["NEW","RUN","DONE"],initial:"NEW",edges:[{from:"NEW",to:"RUN",action:"start",requires_evidence:false,requires_operation:false},{from:"RUN",to:"DONE",action:"verify",requires_evidence:true,requires_operation:true}]};
  const start={id:"1",entity:"a",from:"NEW",to:"RUN",action:"start"},done={id:"2",entity:"a",from:"RUN",to:"DONE",action:"verify",evidence_ref:"fixture:proof",operation_id:"write-1"};
  ok(transition(spec,[start,done]).passed,"valid path");
+ ok(!transition(spec,[]).passed&&transition(spec,[]).violations[0].reason==="missing_trace","empty trace must not pass");
  ok(transition(spec,[done]).violations[0].reason==="wrong_previous_state","skip start");
  ok(transition(spec,[start,{...done,evidence_ref:""}]).violations[0].reason==="missing_evidence","no evidence");
  ok(transition(spec,[start,{...done,operation_id:""}]).violations[0].reason==="missing_or_duplicate_operation","no operation");
