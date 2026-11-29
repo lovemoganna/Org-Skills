@@ -55,3 +55,44 @@ test("portable host does not accept task text as write authorization", async () 
   assert.equal(result.state.results.write.error,"WRITE_AUTHORIZATION_REQUIRED");
   assert.equal(writes,0);
 });
+
+test("portable resume refuses pending writes without checkpoint and permits read-only re-verification", async () => {
+  let saved, writes = 0, analyses = 0;
+  const task = "Prepare and create an isolated fixture";
+  const config = {
+    tools:{mcp__GitHub__create_file:async () => {writes++; return {commit_sha:"fixture"};}},
+    catalog:[skill],
+    select:async () => ({
+      actions:[
+        {kind:"skill",id:"prepare",target:skill.name},
+        {kind:"tool",id:"write",target:"github.create_file",
+          args:{path:"fixture",content:"text"},depends_on:["prepare"]}
+      ],
+      acceptance:[{id:"sink",evidence_from:["write"]}]
+    }),
+    readSkill:async () => instructions,
+    analyze:async () => {throw Error("interrupted");},
+    authorizeWrite:async () => true,
+    checkpoint:async state => {saved=state;}
+  };
+  await assert.rejects(portableLegion(config).run(task),/interrupted/);
+  assert.equal(saved.status,"AWAITING_MODEL");
+  const resume = {...config, analyze:async () => {
+    analyses++;
+    return {output:"Prepared the isolated fixture.",source:"test analyst"};
+  }};
+  const copy = () => JSON.parse(JSON.stringify(saved));
+  await assert.rejects(portableLegion({...resume,checkpoint:undefined}).run(task,{state:copy()}),
+    /pending writes require a durable host checkpoint on resume/);
+  assert.equal(writes,0);
+  assert.equal(analyses,0);
+  const complete = await portableLegion(resume).run(task,{state:copy()});
+  assert.equal(complete.status,"NOT_VERIFIED");
+  assert.equal(writes,1);
+  const checked = await portableLegion({...resume,checkpoint:undefined,verify:async () => ({
+    checks:[{id:"sink",passed:true,evidence:{fixture:"observed"}}]
+  })}).run(task,{state:copy()});
+  assert.equal(checked.status,"VERIFIED");
+  assert.equal(writes,1);
+  assert.equal(analyses,1);
+});
