@@ -27,3 +27,30 @@ test("missing production connectors and unscoped writes fail closed",async()=>{
   await assert.rejects(b.tools.mcp__Recruitment__board({board:"unknown"}),/unsupported/);
   await assert.rejects(runRecruitmentRead({select:async()=>{},verify:async()=>{},authorizeWrite:()=>true},{}),/read-only/);
 });
+
+test("Linux persistent recruitment wrapper resumes checkpointed reads and repeats only independent verification",{skip:process.platform!=="linux"},async t=>{
+  const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+  const directory=fs.mkdtempSync(path.join(os.tmpdir(),"legion-recruit-"));
+  fs.chmodSync(directory,0o700);t.after(()=>fs.rmSync(directory,{recursive:true,force:true}));
+  let boardCalls=0,baselineCalls=0,checks=0,selects=0;
+  const tools={
+    mcp__TinyFish__fetch_content:async()=>{boardCalls++;return wrap(base,{jobs:[{id:123,title:"Risk Analyst"}],meta:{total:1}});},
+    mcp__Parallel__web_search:async()=>{throw Error("unused");},
+    mcp__Parallel__web_fetch:async()=>{throw Error("unused");},
+    mcp__Google_Drive__get_spreadsheet_metadata:async()=>{throw Error("unused");},
+    mcp__Google_Drive__get_spreadsheet_range:async args=>{
+      baselineCalls++;assert.equal(args.spreadsheet_id,"fixture");assert.equal(args.sheet_name,"核验快照");
+      return {result:{values:[["ID"],["123"]]}};
+    }
+  };
+  const config={tools,spreadsheetId:"fixture",
+    select:async()=>{selects++;return {actions:[{kind:"tool",id:"board",target:"recruitment.board",args:{board:"binance"}},
+      {kind:"tool",id:"ledger",target:"recruitment.baseline",args:{tab:"核验快照"}}],
+      acceptance:[{id:"compare",evidence_from:["board","ledger"]}]};},
+    verify:async ({state})=>{checks++;return {checks:[{id:"compare",passed:state.results.board.raw.jobs[0].id===Number(state.results.ledger.raw.values[1][0]),evidence:{fixture:123}}]};}
+  };
+  const session={directory,task:"Verify an isolated recruitment fixture",id:"cycle"};
+  assert.equal((await runRecruitmentRead(config,session)).status,"VERIFIED");
+  assert.equal((await runRecruitmentRead(config,session)).status,"VERIFIED");
+  assert.deepEqual([boardCalls,baselineCalls,selects,checks],[1,1,1,2]);
+});
