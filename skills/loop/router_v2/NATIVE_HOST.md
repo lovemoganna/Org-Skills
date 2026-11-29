@@ -72,3 +72,14 @@ The adapter holds the kernel lock through the entire runner and independent veri
 Completed **checkpointed** actions are reused. Reads interrupted before their result is durably recorded may be dispatched again. Writes require the existing sink-side atomic contract and operation-specific authorization; a write with an unknown result must be reconciled by a trusted read-only verifier, not replayed. This adapter does not grant permission, automatically schedule jobs, implement cross-host fencing, or guarantee exactly-once effects at arbitrary providers. Power loss, network filesystems, Windows, and cross-machine failover are outside this local process-crash test scope. Directory provisioning and filesystem durability assumptions are the host's responsibility.
 
 Run the process-crash regression: `node --test skills/loop/router_v2/tests/test_persistent_legion.js`. The tests use actual independent Node processes, SIGKILL, filesystem checkpoints and an isolated create-only file sink, not a production remote provider.
+
+
+### Recruitment radar read-only candidate
+
+`recruitment_read_host.js` exposes `runRecruitmentRead(config, session)` over the Linux persistent entry. The trusted scheduler must provision the real Node process, canonical private session directory, actual connector functions (TinyFish fetch, Parallel search/fetch, Sheets metadata/range), a scoped spreadsheet ID and the select/verify callbacks. Skill steps additionally need the pinned catalog, readSkill and analyze bindings. The wrapper owns its read-only adapters and checkpoint and refuses caller write authorization or alternate adapter injection. The existing ledger ranges are bounded to 1000 rows; a host must inspect grid size and paginate before claiming complete history if the ledger outgrows this scope.
+
+The adapter strictly parses the observed TinyFish text-wrapped JSON; lists require declared count and unique IDs, details require matching employer/ID, location, duties and required application fields. ETag and ttl=0 do not certify acquisition date. Explicit date evidence comes from separate source observations. A read-only VERIFIED verdict covers only the frozen acceptance criteria, not the entire production radar. Do not mistake the direct connector fallback or a repeated verification of the same session for an unattended scheduled run.
+
+Shared existing Sheets appends have no proven sink-side fencing in this runtime. Do not register a write adapter for them until real-provider duplicate prevention and readback reconciliation are established. Preserve the original ledger/notification rules. The manual, separately authorized single-snapshot fallback does not establish atomic deduplication across competing writers.
+
+Production activation remains blocked if the scheduler does not expose the required environment and callbacks. No scheduler provisioning or production migration is performed by this candidate.
