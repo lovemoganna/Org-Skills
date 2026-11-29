@@ -68,8 +68,13 @@ next 提供待调用工具的 target、args、request_sha256。宿主**完成实
 
 **一行调用：** `使用 Skill Router V2 的军团模式执行：【我的真实任务】。自主选择 Skill 与工具，独立步骤并行，真正执行并核验；高风险写入必须审批，禁止用计划冒充完成。`
 
-在支持原生模型和 JS 代码执行的 Work 中，从受信版本加载 [work_legion.js](../loop/router_v2/work_legion.js)。收到上述调用后，**宿主自行启动并服务当前任务**，只把用户原文交给 `workLegion(tools,config).run(task)`。会话使用私有持久目录。连接器写授权由宿主核对用户指令、目标资源和允许的操作后单独绑定。
+使用宿主支持的执行入口：
 
-读取 [启动与接管示例](../loop/router_v2/WORK-LEGION.md)。宿主收到 select 事件时，根据实际发现的 Skill 和可用能力选取最短路径；收到 analyze 事件时，执行该请求所携带的版本化 Skill，使用已完成步骤的输出；收到 verify 事件时，交由独立只读核验者或独立校验程序复算。运行器自动回填 Skill、推进 DAG、对账不确定写入。运行器返回 `NOT_VERIFIED` 后，宿主读取未通过的验收项及原回执。仍有安全且已授权的替代路径时，在当前任务只执行并独立核验缺项，复用已通过的证据。保留原运行状态，另记补核结果。写入状态未知时先只读对账，再按任务退出门禁处理。
+- **通用 Node.js 宿主**：加载同一受信版本的 [portable_legion.js](../loop/router_v2/portable_legion.js) 及其执行器依赖，将用户原文交给 `portableLegion(config).run(task)`。按[通用宿主契约](../loop/router_v2/NATIVE_HOST.md#portable-nodejs-entry)绑定当前模型、许可工具和独立核验。该入口不需要 Work 会话、Work 代码模式、Python 或文件邮箱。
+- **Work 宿主**：沿用 [work_legion.js](../loop/router_v2/work_legion.js) 和 [Work 启动说明](../loop/router_v2/WORK-LEGION.md)。由宿主启动并服务当前任务，使用私有会话目录与已授权连接器。
 
-军团入口需要活跃 Work 宿主；发布范围以实际验收证据及版本说明为准。原有低层接口见 [协议](../loop/router_v2/LEGION.md)。
+宿主根据实际发现的 Skill 和工具选最短路径。分析回调使用固定版本 Skill 和依赖证据。独立核验由只读核验者或独立算法执行。写权限由可信宿主核对用户指令、目标资源和允许的操作后单独绑定。恢复时加载同一任务的已持久检查点，未确认写入先只读对账。
+
+运行器返回 `NOT_VERIFIED` 后，读取未通过项及原回执。有安全且已授权的替代路径时，仅补做缺项并独立核验，保留原运行状态和补核记录。若宿主无法启动任一入口，按任务退出门禁继续完成可执行的业务操作，并如实标记军团运行器的状态。
+
+发布范围以实际验收证据为准。低层接口见[执行协议](../loop/router_v2/LEGION.md)。
