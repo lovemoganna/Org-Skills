@@ -30,7 +30,8 @@ function isolatedSnapshotWriter(tools,scope) {
       throw Error("snapshot scope or full-history coverage unavailable");
     const r=(await tools.mcp__Google_Drive__get_spreadsheet_range({spreadsheet_id:spreadsheetId,sheet_name:sheetName,range:"A1:N"+p.gridProperties.rowCount})).result;
     if(!Array.isArray(r?.values)||!same(r.values[0],HEADERS))throw Error("snapshot header mismatch");
-    return r.values.slice(1);
+    if(r.values.length>p.gridProperties.rowCount)throw Error("snapshot history exceeds declared grid");
+    return {rows:r.values.slice(1),capacity:p.gridProperties.rowCount};
   };
   const locate=(rows,row)=>{
     const x=identity(row);
@@ -47,24 +48,32 @@ function isolatedSnapshotWriter(tools,scope) {
   };
   const verify=async ({row})=>{
     const key=snapshotKey(row);
-    const matches=locate(await read(),row);
+    const matches=locate((await read()).rows,row);
     if(matches.length!==1||!same(matches[0],row))return {confirmed:false,evidence:{key,matches:matches.length,exact:false}};
     if(!await guardRead(key))return {confirmed:false,evidence:{key,matches:1,guard:false}};
     return {confirmed:true,receipt:{ok:true,key},evidence:{key,matches:1,exact:true,guard:true}};
   };
   const dispatch=async ({row})=>{
-    const key=snapshotKey(row),matches=locate(await read(),row);
+    const key=snapshotKey(row),history=await read(),matches=locate(history.rows,row);
     if(matches.length){
       const proof=await verify({row});
       if(proof.confirmed)return proof.receipt;
       throw Error("SNAPSHOT_KEY_CONFLICT_OR_LEGACY_ROW");
     }
+    // Bound the physical target to the already verified grid. A second atomic
+    // named-range guard fences cooperating writers that selected the same row.
+    // Dedicated, values-only sheet: no unrelated writers or formula-hidden data.
+    const index=history.rows.length+1;
+    if(index>=history.capacity)throw Error("SNAPSHOT_CAPACITY_EXHAUSTED");
+    const slot="legion_snapshot_slot_"+sheetId+"_"+index;
     const requests=[
       {addNamedRange:{namedRange:{namedRangeId:key,name:key,range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:1}}}},
-      {appendCells:{sheetId,rows:[{values:row.map(stringValue=>({userEnteredValue:{stringValue}}))}],fields:"userEnteredValue"}}
+      {addNamedRange:{namedRange:{namedRangeId:slot,name:slot,range:{sheetId,startRowIndex:0,endRowIndex:1,startColumnIndex:0,endColumnIndex:1}}}},
+      {updateCells:{start:{sheetId,rowIndex:index,columnIndex:0},rows:[{values:row.map(stringValue=>({userEnteredValue:{stringValue}}))}],fields:"userEnteredValue"}}
     ];
     const response=(await tools.mcp__Google_Drive__batch_update_spreadsheet({spreadsheet_id:spreadsheetId,requests})).result;
-    if(response?.spreadsheetId!==spreadsheetId||response.replies?.[0]?.addNamedRange?.namedRange?.namedRangeId!==key)
+    if(response?.spreadsheetId!==spreadsheetId||response.replies?.[0]?.addNamedRange?.namedRange?.namedRangeId!==key||
+      response.replies?.[1]?.addNamedRange?.namedRange?.namedRangeId!==slot)
       throw Error("SNAPSHOT_WRITE_RECEIPT_UNKNOWN");
     const proof=await verify({row});
     if(!proof.confirmed)throw Error("SNAPSHOT_WRITE_READBACK_UNKNOWN");

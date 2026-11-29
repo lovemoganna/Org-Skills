@@ -12,15 +12,18 @@ test("stable acquisition-day identity; missing evidence and wrong official resou
    assert.throws(()=>snapshotKey(edit(i,v)),/unverified/);
  assert.throws(()=>isolatedSnapshotWriter({}, {...scope,isolated:false}),/isolated/);
 });
-function fixture(){
- let writes=0,rows=[headers],guard=null,lose=false;
+function fixture(total=1,capacity=1000){
+ let writes=0,rows=[headers,...Array.from({length:total-1},(_,i)=>["fixture","2026-11-29T00:00:00Z","Bybit",String(i+1),...Array(10).fill("fixture")])],guards=new Set(),lose=false;
  const tools={
- mcp__Google_Drive__get_spreadsheet_metadata:async()=>({result:{spreadsheetId:"fixture",sheets:[{properties:{sheetId:123,title:"核验快照",gridProperties:{rowCount:1000,columnCount:14}}}]}}),
- mcp__Google_Drive__get_spreadsheet_range:async a=>({result:a.sheet_name===null?{range:guard===a.range?"核验快照!A1":"other!A1",values:[[headers[0]]]}:{values:JSON.parse(JSON.stringify(rows))}}),
+ mcp__Google_Drive__get_spreadsheet_metadata:async()=>({result:{spreadsheetId:"fixture",sheets:[{properties:{sheetId:123,title:"核验快照",gridProperties:{rowCount:capacity,columnCount:14}}}]}}),
+ mcp__Google_Drive__get_spreadsheet_range:async a=>({result:a.sheet_name===null?{range:guards.has(a.range)?"核验快照!A1":"other!A1",values:[[headers[0]]]}:{values:JSON.parse(JSON.stringify(rows))}}),
  mcp__Google_Drive__batch_update_spreadsheet:async a=>{
-   writes++;const [g,w]=a.requests;guard=g.addNamedRange.namedRange.namedRangeId;rows.push(w.appendCells.rows[0].values.map(c=>c.userEnteredValue.stringValue));
+   const [g,s,w]=a.requests;const key=g.addNamedRange.namedRange.namedRangeId,slot=s.addNamedRange.namedRangeId;
+   if(guards.has(key)||guards.has(slot))throw Error("duplicate named range");
+   const index=w.updateCells.start.rowIndex;if(index>=capacity||index!==rows.length)throw Error("fixture out of bounds or overwrite");
+   writes++;guards.add(key);guards.add(slot);rows.push(w.updateCells.rows[0].values.map(c=>c.userEnteredValue.stringValue));
    if(lose)throw Error("fixture lost response");
-   return {result:{spreadsheetId:"fixture",replies:[{addNamedRange:{namedRange:{namedRangeId:guard}}},{}]}};
+   return {result:{spreadsheetId:"fixture",replies:[{addNamedRange:{namedRange:{namedRangeId:key}}},{addNamedRange:{namedRange:{namedRangeId:slot}}},{}]}};
  }};
  return {tools,writes:()=>writes,lose:()=>{lose=true;},rows:()=>rows};
 }
@@ -41,4 +44,28 @@ test("persistent runner reconciles injected lost response and resumes without an
  assert.equal(first.status,"VERIFIED");assert.equal(f.writes(),1);
  const again=await runIsolatedSnapshot(config,session);
  assert.equal(again.status,"VERIFIED");assert.equal(f.writes(),1);assert.equal(approvals,1);
+});
+
+test("capacity boundary: 999 total rows permits last write; full and oversized grids reject new writes",async()=>{
+ const f=fixture(999),w=isolatedSnapshotWriter(f.tools,scope);
+ await w.dispatch({row});assert.equal(f.rows().length,1000);assert.equal(f.writes(),1);
+ assert.equal((await w.verify({row})).confirmed,true);await w.dispatch({row});assert.equal(f.writes(),1);
+ const other=row.map((x,i)=>i===3?"124":i===8?x.replace("/123?","/124?"):x);
+ await assert.rejects(w.dispatch({row:other}),/CAPACITY_EXHAUSTED/);assert.equal(f.writes(),1);
+ for(const [n,c] of [[1000,1000],[1001,1001],[1,2]]){
+  const g=fixture(n,c),v=isolatedSnapshotWriter(g.tools,scope);
+  if(n===1){await v.dispatch({row});assert.equal(g.rows().length,2);continue;}
+  await assert.rejects(v.dispatch({row}),/CAPACITY_EXHAUSTED|full-history/);assert.equal(g.writes(),0);
+ }
+});
+test("lost last-slot receipt remains verifiable and replay does not write again",async()=>{
+ const f=fixture(999);f.lose();const w=isolatedSnapshotWriter(f.tools,scope);
+ await assert.rejects(w.dispatch({row}),/lost response/);assert.equal(f.rows().length,1000);
+ assert.equal((await w.verify({row})).confirmed,true);await w.dispatch({row});assert.equal(f.writes(),1);
+});
+test("two different keys competing for final slot cannot both write",async()=>{
+ const f=fixture(999),w=isolatedSnapshotWriter(f.tools,scope);
+ const other=row.map((x,i)=>i===3?"124":i===8?x.replace("/123?","/124?"):x);
+ const results=await Promise.allSettled([w.dispatch({row}),w.dispatch({row:other})]);
+ assert.equal(results.filter(x=>x.status==="fulfilled").length,1);assert.equal(f.rows().length,1000);assert.equal(f.writes(),1);
 });
