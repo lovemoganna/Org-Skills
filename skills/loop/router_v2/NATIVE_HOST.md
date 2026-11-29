@@ -50,3 +50,25 @@ The host supplies the functions above. It can use its own model or agent and alr
 Save any durable checkpoint atomically and enforce a single active owner per run. Omit the checkpoint for a read-only run without recovery. Host-reviewed `approvedAdapters` may expose additional tools. Writes require a durable checkpoint and an operation-specific `authorizeWrite` callback, plus the existing sink-side checks. Supply `verifyWrite` for uncertainty reconciliation. Task text and model output cannot grant any of these capabilities.
 
 Work-specific XLSX, SQLite, scoped Sheets and ATS helpers run through the Work adapter unless equivalent reviewed bindings are available in the new host. A scheduler can call the portable entry through its host integration. The scheduler still needs to provision Node.js, the model callbacks and the necessary authorized tools. Prompt-only clients can use the documented workflow with their own tools and should report whether the runtime actually ran.
+
+
+### Linux persistent session adapter
+
+For a single Linux host using a local filesystem, the supplied adapter owns the session lifecycle instead of relying on an application-provided checkpoint callback:
+
+```js
+const {runPersistentLegion} = require("./persistent_legion");
+const result = await runPersistentLegion(config, {
+  directory: "/absolute/private/pre-provisioned/run-directory",
+  task: originalTask,
+  id: stableRunId
+});
+```
+
+Provision a dedicated canonical directory owned by the runtime UID with mode 0700 and a durable parent directory. Reuse the exact task, ID and directory on restart. Do not provide a separate checkpoint callback. The trusted host binds model/tool callbacks and operation-specific authorization as before. Linux util-linux `flock` must be installed in the trusted executable search path. All cooperating workers must use this adapter and must never remove or replace `owner.lock` or the session directory while a run can be active.
+
+The adapter holds the kernel lock through the entire runner and independent verifier. It saves a task/ID-bound, generation-numbered, SHA-256-checked checkpoint with exclusive private temporary-file creation, file fsync, same-directory rename and directory fsync. A crash before rename leaves the previous checkpoint readable; orphan temporary files are ignored and can be removed by the trusted operator only while no worker holds the lock. A stale callback cannot save after the session closes. An unreadable, corrupted or mismatched checkpoint stops the run. The digest detects accidental corruption, not malicious modification by the trusted UID.
+
+Completed **checkpointed** actions are reused. Reads interrupted before their result is durably recorded may be dispatched again. Writes require the existing sink-side atomic contract and operation-specific authorization; a write with an unknown result must be reconciled by a trusted read-only verifier, not replayed. This adapter does not grant permission, automatically schedule jobs, implement cross-host fencing, or guarantee exactly-once effects at arbitrary providers. Power loss, network filesystems, Windows, and cross-machine failover are outside this local process-crash test scope. Directory provisioning and filesystem durability assumptions are the host's responsibility.
+
+Run the process-crash regression: `node --test skills/loop/router_v2/tests/test_persistent_legion.js`. The tests use actual independent Node processes, SIGKILL, filesystem checkpoints and an isolated create-only file sink, not a production remote provider.
