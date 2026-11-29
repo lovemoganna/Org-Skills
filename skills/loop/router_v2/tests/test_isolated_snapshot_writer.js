@@ -18,7 +18,7 @@ function fixture(total=1,capacity=1000){
  mcp__Google_Drive__get_spreadsheet_metadata:async()=>({result:{spreadsheetId:"fixture",sheets:[{properties:{sheetId:123,title:"核验快照",gridProperties:{rowCount:capacity,columnCount:14}}}]}}),
  mcp__Google_Drive__get_spreadsheet_range:async a=>({result:a.sheet_name===null?{range:guards.has(a.range)?"核验快照!A1":"other!A1",values:[[headers[0]]]}:{values:JSON.parse(JSON.stringify(rows))}}),
  mcp__Google_Drive__batch_update_spreadsheet:async a=>{
-   const [g,s,w]=a.requests;const key=g.addNamedRange.namedRange.namedRangeId,slot=s.addNamedRange.namedRangeId;
+   const [g,s,w]=a.requests;const key=g.addNamedRange.namedRange.namedRangeId,slot=s.addNamedRange.namedRange.namedRangeId;
    if(guards.has(key)||guards.has(slot))throw Error("duplicate named range");
    const index=w.updateCells.start.rowIndex;if(index>=capacity||index!==rows.length)throw Error("fixture out of bounds or overwrite");
    writes++;guards.add(key);guards.add(slot);rows.push(w.updateCells.rows[0].values.map(c=>c.userEnteredValue.stringValue));
