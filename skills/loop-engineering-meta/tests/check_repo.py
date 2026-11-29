@@ -123,4 +123,9 @@ paired = subprocess.run(
 assert paired.returncode == 0, (paired.returncode, paired.stdout, paired.stderr)
 checks.append(("成对试验比较器的模拟契约与反例", "退出状态=0"))
 
+# Node contract cases: executed as part of the existing CI gate; no live-agent claim.
+quality = subprocess.run(["node", str(ROOT / "tests/check_quality_contracts.js")], capture_output=True, text=True)
+assert quality.returncode == 0, (quality.returncode, quality.stdout, quality.stderr)
+checks.append(("Copybook 候选辅助契约", quality.stdout.strip()))
+
 print(json.dumps({"结论": "回归通过", "案例数": len(checks), "检查": checks}, ensure_ascii=False, indent=2))
