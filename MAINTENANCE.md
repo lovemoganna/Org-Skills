@@ -107,3 +107,7 @@ Compatibility: 影响与未知
 Rollback: 具体基线或「不适用 / 待确认」
 Next: 合并 / 补证 / 修复 / 拒绝 / 停止
 ```
+
+## 固定提交的 PR 验收（候选约束）
+
+验收记录必须绑定当前 PR head SHA、基线 base SHA、gate 版本、必要检查集合与真实证据；head/base 变化后不能沿用旧通过结论，按受影响范围复测。环境阻塞独立列出，禁止写 PASS。检查者只读，未经授权不发布或合并。可使用 `node skills/loop-engineering-meta/scripts/quality_contracts.js pr INPUT.json` 校验记录一致性；输入含 expected（head_sha、base_sha、gate_id、required_checks）与 receipt（相同版本字段、evidence_ref、checks[{id,status,evidence_ref}]）。该脚本不读取 GitHub，也不认证回执，宿主必须先从可信目标系统回读并独立确认实际执行。参考 https://copybook.page/t/parallel-pr-checks-with-claude-cloud-sessions 。

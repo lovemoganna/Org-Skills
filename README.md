@@ -2,6 +2,16 @@
 
 个人 AI Skills 的唯一事实源（Single Source of Truth）。
 
+## 质量治理候选能力（Copybook 机制吸收）
+
+- [agent-context-auditor](skills/agent-context-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [skill-security-auditor](skills/skill-security-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [state-machine-auditor](skills/state-machine-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [product-stress-test](skills/product-stress-test/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [evidence-reverse-engineering](skills/evidence-reverse-engineering/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [performance-diagnostics](skills/performance-diagnostics/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [历史回测与故障约束](skills/loop-engineering-meta/references/history-and-invariants.md) — 复用 loop-engineering-meta，候选辅助契约。
+
 ## 快速场景入口
 
 | 我现在要做什么 | 使用 Skill | 入口 |
