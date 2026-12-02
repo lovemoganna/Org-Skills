@@ -105,7 +105,7 @@
 
 | Skill | 一句话能力 | Canonical path | 状态 |
 |---|---|---|---|
-| `soul-destiny` | 单幅画像、连续叙事、生命历程；世界与人物因果演化 | `skills/soul-destiny/SKILL.md` | 1.0.0-rc.2; candidate; live image, reference binding and scheduled E2E pending |
+| `soul-destiny` | 单幅画像、连续叙事、生命历程；世界与人物因果演化 | `skills/soul-destiny/SKILL.md` | 1.0.0-rc.3; candidate; offline delivery gate tested; live end-to-end acceptance pending |
 | `market-demand-sniffer` | 真实需求发现、原文核验、能力匹配和成交反馈 | `skills/market-demand-sniffer/SKILL.md` | Candidate; live exploratory scan; native host and recurring eval pending |
 | `video-production-loop` | 选题到成片的制作、技术验收、反馈修订与批量恢复闭环 | `skills/video-production-loop/SKILL.md` | Real render + media checks passed; large batch eval pending |
 | `skill-quick-reference` | 从真实 Skill 说明提炼四字段中文速查卡与最短调用示例 | `skills/skill-quick-reference/SKILL.md` | Packaged; cross-model eval pending |
