@@ -2,6 +2,16 @@
 
 个人 AI Skills 的唯一事实源（Single Source of Truth）。
 
+## 质量治理候选能力（Copybook 机制吸收）
+
+- [agent-context-auditor](skills/agent-context-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [skill-security-auditor](skills/skill-security-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [state-machine-auditor](skills/state-machine-auditor/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [product-stress-test](skills/product-stress-test/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [evidence-reverse-engineering](skills/evidence-reverse-engineering/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [performance-diagnostics](skills/performance-diagnostics/SKILL.md) — Candidate；真实领域任务验收待完成。
+- [历史回测与故障约束](skills/loop-engineering-meta/references/history-and-invariants.md) — 复用 loop-engineering-meta，候选辅助契约。
+
 ## 快速场景入口
 
 | 我现在要做什么 | 使用 Skill | 入口 |
@@ -104,6 +114,12 @@
 
 | Skill | 一句话能力 | Canonical path | 状态 |
 |---|---|---|---|
+| `agent-context-auditor` | Agent 上下文、指令及规则漂移审计 | `skills/agent-context-auditor/SKILL.md` | Candidate; scoped verification only |
+| `skill-security-auditor` | 第三方 Skill 安全准入 | `skills/skill-security-auditor/SKILL.md` | Candidate; scoped verification only |
+| `state-machine-auditor` | 状态、转换及证据门禁审计 | `skills/state-machine-auditor/SKILL.md` | Candidate; scoped verification only |
+| `product-stress-test` | 真实产品异常与边界质检 | `skills/product-stress-test/SKILL.md` | Candidate; scoped verification only |
+| `evidence-reverse-engineering` | 证据驱动的功能逆向 | `skills/evidence-reverse-engineering/SKILL.md` | Candidate; scoped verification only |
+| `performance-diagnostics` | 真实性能瓶颈诊断 | `skills/performance-diagnostics/SKILL.md` | Candidate; scoped verification only |
 | `market-demand-sniffer` | 真实需求发现、原文核验、能力匹配和成交反馈 | `skills/market-demand-sniffer/SKILL.md` | Candidate; live exploratory scan; native host and recurring eval pending |
 | `video-production-loop` | 选题到成片的制作、技术验收、反馈修订与批量恢复闭环 | `skills/video-production-loop/SKILL.md` | Real render + media checks passed; large batch eval pending |
 | `skill-quick-reference` | 从真实 Skill 说明提炼四字段中文速查卡与最短调用示例 | `skills/skill-quick-reference/SKILL.md` | Packaged; cross-model eval pending |

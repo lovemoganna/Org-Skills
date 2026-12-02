@@ -67,3 +67,7 @@ python scripts/package_project.py --source <工程目录> --output <工程外的
 脚本把相对路径先解析为绝对路径；拒绝工程内输出、已有目标和外部符号链接，剪枝跳过 node_modules、.git、虚拟环境和缓存，最后校验 ZIP CRC。默认保留其他项目文件；多次 `--exclude "revisions/r001"` 可排除确认不交付的旧修订，不要误删复现所需音频或锁文件。只在成功后给下载链接。
 
 实测曾因 `Path('.').parent` 仍是 `.`，让输出 ZIP 落在源目录并递归包含自己；因此“先 resolve，再检查目录关系”是此脚本的回归约束。
+
+## 按需节拍与响度核验（候选扩展）
+
+需要配乐驱动转场时，先核对素材许可与可用音效库；通过波形/节拍检测提出对齐点，检查低频起音与节拍网格，不能听审时标未听审。节拍对齐仅用于适合的镜头，不强制每个动作配音效。对最终导出的 MP4 使用 FFmpeg ebur128/loudnorm 测 integrated LUFS、true peak 与声道；约 -16 LUFS 仅作未指定平台时的试验起点，实际目标按平台/用户调整，记录测量和试听，不能把 RMS 或源 WAV 当成成片响度。参考 https://copybook.page/t/add-sound-to-a-video-by-measuring-not-guessing 。真实成片复测待完成。
