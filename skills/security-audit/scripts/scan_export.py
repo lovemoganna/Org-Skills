@@ -36,6 +36,15 @@ def digest(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def reject_duplicate_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
 def scan(path):
     report = {"schema": "security-audit-heuristics-v1", "status": "completed_within_supported_scope",
               "limits": {"member_bytes": MAX_MEMBER, "total_bytes": MAX_TOTAL, "members": MAX_MEMBERS,
@@ -105,7 +114,7 @@ def scan(path):
             return
         if suffix == ".json":
             try:
-                scan_tree(json.loads(s), member, "$")
+                scan_tree(json.loads(s, object_pairs_hook=reject_duplicate_keys), member, "$")
             except (ValueError, RecursionError):
                 gap(member, "json_parse_failure_raw_scan_only")
                 inspect_string(s, member, "raw")
@@ -114,7 +123,7 @@ def scan(path):
                 if not line.strip():
                     continue
                 try:
-                    scan_tree(json.loads(line), member, f"line:{i}")
+                    scan_tree(json.loads(line, object_pairs_hook=reject_duplicate_keys), member, f"line:{i}")
                 except (ValueError, RecursionError):
                     gap(member, f"jsonl_parse_failure_line_{i}_raw_scan_only")
                     inspect_string(line, member, f"line:{i}:raw")
