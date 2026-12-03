@@ -6,6 +6,7 @@
 
 | 我现在要做什么 | 使用 Skill | 入口 |
 |---|---|---|
+| 审计历史会话、插件权限、代码执行及隐私外流风险 | `security-audit` | skills/security-audit/SKILL.md |
 | 从真实买方需求发现可独立变现的机会，核验预算与入口并增量追踪 | `market-demand-sniffer` | skills/market-demand-sniffer/SKILL.md |
 | 制作或批量生产知识解说视频，完成自然配音、音乐混音、真实渲染与反馈修订 | `video-production-loop` | skills/video-production-loop/SKILL.md |
 | 简要介绍一个 Skill 的用途、场景、能力和调用方式 | `skill-quick-reference` | skills/skill-quick-reference/SKILL.md |
@@ -104,6 +105,7 @@
 
 | Skill | 一句话能力 | Canonical path | 状态 |
 |---|---|---|---|
+| `security-audit` | 独立安全审计、证据关联、权限检查与修复验收 | `skills/security-audit/SKILL.md` | V1.0.0 candidate; offline scanner synthetic tests passed; live audit E2E pending |
 | `market-demand-sniffer` | 真实需求发现、原文核验、能力匹配和成交反馈 | `skills/market-demand-sniffer/SKILL.md` | Candidate; live exploratory scan; native host and recurring eval pending |
 | `video-production-loop` | 选题到成片的制作、技术验收、反馈修订与批量恢复闭环 | `skills/video-production-loop/SKILL.md` | Real render + media checks passed; large batch eval pending |
 | `skill-quick-reference` | 从真实 Skill 说明提炼四字段中文速查卡与最短调用示例 | `skills/skill-quick-reference/SKILL.md` | Packaged; cross-model eval pending |
