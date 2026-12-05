@@ -15,6 +15,10 @@ VALID = {"通过", "失败", "待核验"}
 FIELDS = ("fidelity", "grounding", "task_value", "usability")
 
 
+def has_evidence(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
 def judge(case: dict) -> dict:
     """返回中文判定。适配失败是测试设计问题，不是被测 Skill 质量失败。"""
     scope = case.get("scope") or {}
@@ -30,11 +34,11 @@ def judge(case: dict) -> dict:
     if missing:
         return {"判定": "测试设计无效", "被测对象质量": "未评价", "原因": "被测对象不负责本次要求的能力：" + "、".join(missing)}
     run = case.get("execution") or {}
-    if not run.get("performed") or not run.get("receipt"):
+    if run.get("performed") is not True or not has_evidence(run.get("receipt")):
         return {"判定": "执行证据不足", "被测对象质量": "未评价", "原因": "未提供真实执行及其可追溯记录"}
     structure = case.get("structure") or {}
     st = structure.get("status")
-    if st not in VALID or not structure.get("evidence"):
+    if st not in VALID or not has_evidence(structure.get("evidence")):
         return {"判定": "结构验收缺失", "被测对象质量": "未评价", "原因": "结构测试缺状态或证据"}
     if st == "失败":
         return {"判定": "测试失败", "被测对象质量": "本例不合格", "原因": "结构或执行约束失败"}
@@ -44,7 +48,7 @@ def judge(case: dict) -> dict:
     statuses = []
     for key in FIELDS:
         item = checks.get(key)
-        if not isinstance(item, dict) or item.get("status") not in VALID or not item.get("evidence"):
+        if not isinstance(item, dict) or item.get("status") not in VALID or not has_evidence(item.get("evidence")):
             return {"判定": "内容验收缺失", "被测对象质量": "未评价", "原因": key + " 缺乏可追溯验收记录"}
         statuses.append(item["status"])
     if "失败" in statuses:
@@ -52,7 +56,7 @@ def judge(case: dict) -> dict:
     if st == "待核验" or "待核验" in statuses:
         return {"判定": "有条件通过", "被测对象质量": "尚不能证明整体合格", "原因": "存在未完成的结构或内容验证"}
     reviewer = case.get("review") or {}
-    if reviewer.get("independent") is not True or not reviewer.get("evidence"):
+    if reviewer.get("independent") is not True or not has_evidence(reviewer.get("evidence")):
         return {"判定": "有条件通过", "被测对象质量": "尚不能证明整体合格", "原因": "缺少独立评价依据，不能用生成者自评代替"}
     return {"判定": "测试通过", "被测对象质量": "仅在本例已验证范围内合格", "原因": "适配、执行、结构、内容及独立验收记录齐备；不代表其他任务也合格"}
 
