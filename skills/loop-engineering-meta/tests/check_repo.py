@@ -115,6 +115,30 @@ with tempfile.TemporaryDirectory() as d:
         verdict = json.loads(proc.stdout)
         assert verdict["判定"] == "测试准备不足", (label, verdict)
         checks.append((label, "退出状态=2"))
+# 证据字段必须有合法类型和非空白内容；不能把真值转换当作执行证明。
+# 以下是合成输入反例，仅验证程序拒绝能力，不代表真实模型测评。
+with tempfile.TemporaryDirectory() as d:
+    path = Path(d) / "case.json"
+    for label, section, key, value, expected in (
+        ("字符串冒充执行状态", "execution", "performed", "false", "执行证据不足"),
+        ("空白运行回执", "execution", "receipt", "  ", "执行证据不足"),
+        ("空白独立评审证据", "review", "evidence", "  ", "有条件通过"),
+        ("空白结构证据", "structure", "evidence", "  ", "结构验收缺失"),
+        ("空白内容证据", "grounding", "evidence", "  ", "内容验收缺失"),
+        ("数字冒充回执", "execution", "receipt", 123, "执行证据不足"),
+        ("列表冒充评审证据", "review", "evidence", ["invalid"], "有条件通过"),
+        ("数字冒充执行状态", "execution", "performed", 1, "执行证据不足"),
+    ):
+        case = deepcopy(separate)
+        target = case["content"][section] if section == "grounding" else case[section]
+        target[key] = value
+        path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/evaluate_case.py"), str(path)], capture_output=True, text=True)
+        assert proc.returncode == 2 and not proc.stderr, (label, proc.returncode, proc.stdout, proc.stderr)
+        verdict = json.loads(proc.stdout)
+        assert verdict["判定"] == expected, (label, verdict)
+        checks.append((label, "退出状态=2"))
+
 # 成对多次结果态门禁：模拟契约与变异反例，不冒充真实 Agent A/B。
 paired = subprocess.run(
     [sys.executable, str(ROOT / "tests/check_trial_comparison.py")],
