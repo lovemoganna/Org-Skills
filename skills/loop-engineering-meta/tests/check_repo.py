@@ -128,6 +128,10 @@ with tempfile.TemporaryDirectory() as d:
         ("数字冒充回执", "execution", "receipt", 123, "执行证据不足"),
         ("列表冒充评审证据", "review", "evidence", ["invalid"], "有条件通过"),
         ("数字冒充执行状态", "execution", "performed", 1, "执行证据不足"),
+        ("字符串冒充任务能力数组", "scope", "task_capabilities", "read", "测试准备不足"),
+        ("对象冒充技能能力数组", "scope", "skill_capabilities", {"read": True}, "测试准备不足"),
+        ("数字冒充待确认能力", "scope", "uncertain_capabilities", [1], "测试准备不足"),
+        ("空白任务能力", "scope", "task_capabilities", [" "], "测试准备不足"),
     ):
         case = deepcopy(separate)
         target = case["content"][section] if section == "grounding" else case[section]

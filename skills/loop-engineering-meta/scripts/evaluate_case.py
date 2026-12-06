@@ -19,15 +19,22 @@ def has_evidence(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def capability_set(scope: dict, field: str) -> set[str]:
+    values = scope.get(field, [])
+    if not isinstance(values, list) or not all(has_evidence(value) for value in values):
+        raise ValueError(f"{field} 必须是非空白字符串的数组")
+    return set(values)
+
+
 def judge(case: dict) -> dict:
     """返回中文判定。适配失败是测试设计问题，不是被测 Skill 质量失败。"""
     scope = case.get("scope") or {}
-    needs = set(scope.get("task_capabilities") or [])
-    supports = set(scope.get("skill_capabilities") or [])
+    needs = capability_set(scope, "task_capabilities")
+    supports = capability_set(scope, "skill_capabilities")
+    unknowns = capability_set(scope, "uncertain_capabilities")
     scope_evidence = scope.get("evidence")
     if not needs or not supports or not isinstance(scope_evidence, str) or not scope_evidence.strip():
         return {"判定": "测试准备不足", "被测对象质量": "未评价", "原因": "缺少能力需求、职责依据或范围证据"}
-    unknowns = set(scope.get("uncertain_capabilities") or [])
     if unknowns & needs:
         return {"判定": "适配性待确认", "被测对象质量": "未评价", "原因": "职责范围存在未核实能力"}
     missing = sorted(needs - supports)
