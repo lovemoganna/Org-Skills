@@ -490,9 +490,40 @@ Stop or escalate when any is true:
 
 Never claim convergence merely because the output became longer, smoother, or more confident.
 
+## 8.1 Recursive Improvement of the Method Itself
+
+The object of improvement is not limited to a business artifact. Treat the method, the evaluator, and this meta-skill as separately versioned objects that can themselves be investigated using the same loop. Recursion is conditional, not an obligatory stack of agents.
+
+| Target | Evidence that warrants escalation | Minimal action |
+|---|---|---|
+| Result | A concrete acceptance failure | Repair the result at its owning layer |
+| Method | A verified method defect or recurring result failure | Repair the method, then replay the original task |
+| Evaluation | A false pass, false fail, missed defect, or rubric disagreement supported by evidence | Repair the evaluation mechanism and regrade retained artifacts against the original acceptance criteria |
+| Improvement mechanism | Repeated ineffective repairs, lost state, faulty escalation or incorrect promotion | Repair the loop mechanism itself; replay the original defect and affected prior successes |
+
+Start at the earliest evidenced cause, not necessarily the lowest row. Escalate only when evidence implicates a higher layer. Do not invoke a second loop merely because a first result fails. Each nested loop has a parent task ID, target and exact version, observed defect, evidence references, proposed intervention, frozen acceptance criteria, remaining shared budget, and a return condition. On return, resume the parent at its unresolved gate and verify the original outcome; a passing child does not establish parent success.
+
+All nested loops share the original task's remaining repair, time, cost, risk and authority limits; the stricter host limit wins. Count each actual repair against that shared budget; do not reset it by renaming or nesting tasks. Do not re-enter an active target/defect/version tuple. If a cycle or repeated failure yields no new evidence, stop or use a genuinely different authorized path under Section 8. A simple passing task stays on the Fast Path.
+
+For each meaningful round, retain a minimal continuation record: task ID and immutable goal/constraints/acceptance, actual source and method versions, verified outcomes and evidence, unresolved defect IDs, rejected paths, current state, remaining budget, next executable action and its pass/stop conditions. Derive the next round's instruction from the remaining defect and this record rather than replaying the initial prompt. Write only to authorized storage; verify readback before claiming persistence. Without such storage, mark cross-session continuation unavailable and return the record. Do not save private data unnecessarily.
+
+When this meta-skill itself is implicated, pin the original version, create a separate authorized proposal and use Sections 5.2a, 5.2b, 5.8a and 5.10 to compare real behavior. Freeze the user's objective and acceptance before tests; an evaluator repair may correct the measurement but not weaken the objective. Keep original and revised verdicts with evidence. Use an independent verifier; no self-approval, automatic release, privilege expansion, or mutation of the active trusted mechanism. Preserve rollback to the pinned version. If the host cannot run fresh trials or independently verify the result, retain the proposal as unverified. This protocol improves instructions and execution assets, not the underlying model weights.
+
 ## 9. Domain Adapters
 
 Instantiate only the adapter relevant to the task.
+
+### 9.0 Construct an Adapter for an Unfamiliar Domain
+
+The adapters below are examples, not an exhaustive taxonomy. If none fits, derive the smallest usable method from the actual problem rather than forcing a match:
+
+1. Identify the desired change in the real world, the affected objects and states, the target user, constraints and evidence that would prove the outcome.
+2. Identify missing domain knowledge, causal assumptions and decision risks. Retrieve authoritative evidence and select only available, authorized capabilities; use domain experts where judgment cannot be verified independently.
+3. Work backward from the acceptance conditions to necessary observations, operations, dependencies and checks. Compare plausible approaches only where the choice changes the outcome; choose the smallest adequate one.
+4. Produce or attempt a real artifact, measure it at the claim boundary, and invoke the existing loop for evidenced failures. Do not invent tools, permissions, evidence or expertise.
+5. Extract a proposed reusable invariant only after observed benefit. Record the source task, evidence, required conditions, counterexamples, known exclusions and validation method. Test transfer on a distinct task and an edge case where the method should not apply; use Section 11 and, for Skill changes, Section 5.8a before promotion. Keep untested abstractions provisional and local.
+
+For a new domain the output is a task-specific method and result, not a new permanent Skill by default. Reuse, compose, adapt, or compile a child Skill only when evidence warrants it.
 
 ### 9.1 Research
 
