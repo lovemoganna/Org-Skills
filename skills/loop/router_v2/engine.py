@@ -27,11 +27,14 @@ def read_json(path):
 def task_fingerprint(t):
     return sha(json.dumps(t, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
 
-def discover(root):
+def discover(root, *, top_level_only=False):
     """Never execute SKILL.md. Metadata is evidence of existence, not tool binding."""
     root = root.resolve(strict=True)
     found = []
-    for f in sorted(root.rglob("SKILL.md")):
+    paths = root.glob("*/SKILL.md") if top_level_only else root.rglob("SKILL.md")
+    for f in sorted(paths):
+        if top_level_only and f.parent.is_symlink():
+            continue
         if f.is_symlink() or not f.resolve().is_relative_to(root):
             continue
         content = f.read_bytes()
