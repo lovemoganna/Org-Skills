@@ -30,6 +30,45 @@ class RouterV2Tests(unittest.TestCase):
             self.assertEqual(got[0]["execution_binding"], "UNREGISTERED")
             self.assertTrue(match_skills("risk-investigation", got)[0]["exact_name"])
 
+    def test_folded_description_real_skill(self):
+        # Frozen header from llm-wiki-maintainer at 45c0b389.
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "SKILL.md"
+            f.write_text(
+                "---\nname: llm-wiki-maintainer\n"
+                "description: >-\n"
+                "  维护持久 Org Wiki：录入新证据、更新已有实体/概念/综合页面、管理跨页关联、\n"
+                "  检测冲突与过期知识、按授权维护仍存在的导航、基于知识库回答并提供可追溯引用。\n"
+                "  固定调用：用 llm-wiki-maintainer 维护知识库：<来源/问题/检查范围>。\n"
+                "---\n# LLM Wiki Maintainer\n", encoding="utf-8")
+            got = discover(Path(tmp))
+            self.assertEqual(got[0]["description"],
+                "维护持久 Org Wiki：录入新证据、更新已有实体/概念/综合页面、管理跨页关联、 "
+                "检测冲突与过期知识、按授权维护仍存在的导航、基于知识库回答并提供可追溯引用。 "
+                "固定调用：用 llm-wiki-maintainer 维护知识库：<来源/问题/检查范围>。")
+            self.assertEqual([x["name"] for x in match_skills("检测冲突与过期知识", got)],
+                             ["llm-wiki-maintainer"])
+            self.assertEqual(match_skills("quantum mechanics", got), [])
+            self.assertEqual(got[0]["execution_binding"], "UNREGISTERED")
+            from hashlib import sha256
+            self.assertEqual(got[0]["source_sha256"], sha256(f.read_bytes()).hexdigest())
+
+    def test_description_scalar_boundaries(self):
+        cases = [
+            ('description: "Investigate AML alerts"\n', "Investigate AML alerts"),
+            ("description: Plain text\n", "Plain text"),
+            ("description: |\n  Analyze incidents\n\n  Verify sources\nmetadata:\n  owner: example\n",
+             "Analyze incidents Verify sources"),
+            ("description: >+\n  Review inputs\n  Produce output\n", "Review inputs Produce output"),
+            ("description:\nmetadata: value\n", ""),
+            ('description: ">-"\n', ">-"),
+        ]
+        for header, expected in cases:
+            with self.subTest(header=header), tempfile.TemporaryDirectory() as tmp:
+                f = Path(tmp) / "SKILL.md"
+                f.write_text("---\nname: example\n" + header + "---\n", encoding="utf-8")
+                self.assertEqual(discover(Path(tmp))[0]["description"], expected)
+
     def test_no_frontmatter(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "SKILL.md").write_text("# no metadata")
