@@ -34,7 +34,8 @@ def discover(root):
     for f in sorted(root.rglob("SKILL.md")):
         if f.is_symlink() or not f.resolve().is_relative_to(root):
             continue
-        raw = f.read_text(encoding="utf-8", errors="replace")
+        content = f.read_bytes()
+        raw = content.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
         if not raw.startswith("---\n") or "\n---" not in raw[4:]:
             continue
         header = raw.split("\n---", 1)[0][4:]
@@ -60,7 +61,7 @@ def discover(root):
         if meta.get("name"):
             found.append({"name": meta["name"], "description": meta.get("description", ""),
                           "path": f.relative_to(root).as_posix(),
-                          "source_sha256": sha(f.read_bytes()),
+                          "source_sha256": sha(content),
                           "execution_binding": "UNREGISTERED"})
     return found
 
