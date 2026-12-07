@@ -40,10 +40,21 @@ def discover(root):
         header = raw.split("\n---", 1)[0][4:]
         meta = {}
         for key in ("name", "description"):
-            hit = re.search(rf"(?m)^{key}:\s*(.+)$", header)
+            hit = re.search(rf"(?m)^{key}:[ \t]*(.*)$", header)
             if hit:
                 v = hit.group(1).strip()
-                if len(v) > 1 and v[0] in "\"'" and v[-1] == v[0]:
+                if key == "description" and re.fullmatch(r"[>|][+-]?", v):
+                    # Catalog metadata is search text, not a general YAML parser.
+                    # Flatten indented block scalar lines without consuming other keys.
+                    parts = []
+                    for line in header[hit.end():].splitlines():
+                        if not line.strip():
+                            continue
+                        if not line.startswith((" ", "\t")):
+                            break
+                        parts.append(line.strip())
+                    v = " ".join(parts)
+                elif len(v) > 1 and v[0] in "\"'" and v[-1] == v[0]:
                     v = v[1:-1]
                 meta[key] = v
         if meta.get("name"):
