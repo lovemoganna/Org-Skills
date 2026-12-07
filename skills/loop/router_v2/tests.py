@@ -115,6 +115,46 @@ class RouterV2Tests(unittest.TestCase):
                     self.assertEqual(item["description"], "First line Second line")
                     self.assertEqual(item["source_sha256"], sha256(raw).hexdigest())
 
+    def test_work_catalog_skips_nested_files_without_changing_entries(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
+            root = Path(tmp)
+            fixtures = {
+                "sql-business-thinking/SKILL.md": "---\nname: sql-business-thinking\ndescription: Current router\n---\n",
+                "sql-business-thinking/legacy/SKILL.md": "---\nname: sql-business-thinking\ndescription: Old implementation\n---\n",
+                "wrong/SKILL.md": "---\nname: other\n---\n",
+                "SKILL.md": "---\nname: root\n---\n",
+                "invalid/SKILL.md": "# invalid",
+            }
+            for path, content in fixtures.items():
+                f = root / path
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(content, encoding="utf-8")
+            (root / "alias").symlink_to(root / "sql-business-thinking", target_is_directory=True)
+            (Path(outside) / "SKILL.md").write_text("---\nname: external\n---\n")
+            (root / "external").symlink_to(Path(outside), target_is_directory=True)
+            (root / "linked").mkdir()
+            (root / "linked/SKILL.md").symlink_to(root / "sql-business-thinking/SKILL.md")
+            def canonical(items):
+                return [item for item in items if item["path"] == f'{item["name"]}/SKILL.md']
+            baseline = discover(root)
+            self.assertEqual(canonical(discover(root, top_level_only=True)), canonical(baseline))
+            self.assertEqual([item["name"] for item in canonical(baseline)], ["sql-business-thinking"])
+            self.assertIn("sql-business-thinking/legacy/SKILL.md", [item["path"] for item in baseline])
+            read = Path.read_bytes
+            observed = []
+            def counted(path):
+                observed.append(path.relative_to(root).as_posix())
+                if "legacy" in path.parts:
+                    raise PermissionError("injected unreadable archived Skill")
+                return read(path)
+            with patch.object(Path, "read_bytes", counted):
+                with self.assertRaises(PermissionError):
+                    discover(root)
+                observed.clear()
+                self.assertEqual(canonical(discover(root, top_level_only=True)), canonical(baseline))
+            self.assertEqual(observed, ["invalid/SKILL.md", "sql-business-thinking/SKILL.md", "wrong/SKILL.md"])
+
     def test_no_frontmatter(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "SKILL.md").write_text("# no metadata")
