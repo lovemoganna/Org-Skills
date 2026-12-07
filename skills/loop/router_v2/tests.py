@@ -69,6 +69,52 @@ class RouterV2Tests(unittest.TestCase):
                 f.write_text("---\nname: example\n" + header + "---\n", encoding="utf-8")
                 self.assertEqual(discover(Path(tmp))[0]["description"], expected)
 
+    def test_discovery_uses_one_snapshot(self):
+        from hashlib import sha256
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "SKILL.md"
+            initial = b"---\nname: example\ndescription: Original capability\n---\n"
+            changed = initial.replace(b"Original", b"Changed")
+            f.write_bytes(initial)
+            original_text, original_bytes = Path.read_text, Path.read_bytes
+            reads = []
+
+            def read_text_then_change(path, *args, **kwargs):
+                result = original_text(path, *args, **kwargs)
+                reads.append("text")
+                path.write_bytes(changed)
+                return result
+
+            def read_bytes_then_change(path, *args, **kwargs):
+                result = original_bytes(path, *args, **kwargs)
+                reads.append("bytes")
+                path.write_bytes(changed)
+                return result
+
+            with patch.object(Path, "read_text", read_text_then_change), \
+                 patch.object(Path, "read_bytes", read_bytes_then_change):
+                item = discover(Path(tmp))[0]
+            self.assertEqual(reads, ["bytes"])
+            self.assertEqual(item["description"], "Original capability")
+            self.assertEqual(item["source_sha256"], sha256(initial).hexdigest())
+            self.assertNotEqual(item["source_sha256"], sha256(f.read_bytes()).hexdigest())
+            self.assertEqual(item["execution_binding"], "UNREGISTERED")
+
+    def test_discovery_newlines_preserve_raw_digest(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "SKILL.md"
+            for newline in (b"\n", b"\r\n", b"\r"):
+                with self.subTest(newline=newline):
+                    raw = newline.join((b"---", b"name: example",
+                                        b"description: >-", b"  First line",
+                                        b"  Second line", b"---", b"")) + b"\xff"
+                    f.write_bytes(raw)
+                    item = discover(Path(tmp))[0]
+                    self.assertEqual(item["description"], "First line Second line")
+                    self.assertEqual(item["source_sha256"], sha256(raw).hexdigest())
+
     def test_no_frontmatter(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "SKILL.md").write_text("# no metadata")
