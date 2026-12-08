@@ -110,7 +110,7 @@
 | `yu-di` | 审视目的、选择行动方式、守住职业与生活边界 | `skills/yu-di/SKILL.md` | V0.1.0 candidate; model behavior eval pending |
 | `security-audit` | 独立安全审计、证据关联、权限检查与修复验收 | `skills/security-audit/SKILL.md` | V1.0.0 candidate; offline scanner synthetic tests passed; live audit E2E pending |
 | `market-demand-sniffer` | 真实需求发现、原文核验、能力匹配和成交反馈 | `skills/market-demand-sniffer/SKILL.md` | Candidate; live exploratory scan; native host and recurring eval pending |
-| `voiceover-engineering` | 公开中文旁白合成、音色对照与音频验收 | `skills/voiceover-engineering/SKILL.md` | Candidate; backend live E2E passed; native Router integration pending |
+| `voiceover-engineering` | 公开中文旁白合成、音色对照与音频验收 | `skills/voiceover-engineering/SKILL.md` | Candidate; scoped web task E2E passed; general native selection and listening pending |
 | `video-production-loop` | 选题到成片的制作、技术验收、反馈修订与批量恢复闭环 | `skills/video-production-loop/SKILL.md` | Real render + media checks passed; large batch eval pending |
 | `skill-quick-reference` | 从真实 Skill 说明提炼四字段中文速查卡与最短调用示例 | `skills/skill-quick-reference/SKILL.md` | Packaged; cross-model eval pending |
 | `skill-router` | 按任务选择 Skill，在 Work 内执行 GitHub 只读调用并核验回执 | `skills/skill-router/SKILL.md` | V2.0.0 · Stable for Work GitHub reads |
