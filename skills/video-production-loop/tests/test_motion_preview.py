@@ -7,7 +7,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from PIL import ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -29,7 +28,7 @@ class MotionTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),"FFmpeg required")
     def test_real_render(self):
-        # ASCII fixture permits a known local font; Chinese font visual review is separate.
+        # Use an actual local CJK font; glyph and layout review is separate.
         import os
         font=os.environ.get("MOTION_TEST_FONT")
         self.assertTrue(font and Path(font).is_file(),"set MOTION_TEST_FONT to a local font")
