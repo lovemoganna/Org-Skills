@@ -11,7 +11,7 @@ description: 在网页端或具备授权 GitHub 连接器的宿主中，将公�
 
 - 只接受明确可公开的文稿；GitHub Issue、日志及 Artifact 可能公开。私人、公司内部、未知公开权限文稿不提交，改用受控环境或报告阻塞。
 - 用户指定音色优先；对比女声使用 all-female；未指定时晓晓是暂定技术初筛候选，并非用户已认可的音色。Issue 入口固定 -5% 语速、+0Hz 音调、+0% 音量；定制参数使用 GitHub 手动工作流，不能声称 Issue 支持这些参数。
-- Router 可发现此 Skill；现有 web_legion.js 只读，不扩大其白名单。创建 Issue 属于外部写入，只由可信宿主依据当前用户明确授权，通过实际 GitHub 工具执行。不伪造运行器接管、持久化或独立验收记录。
+- 当前 ChatGPT 网页的 web_legion.js 仅派发白名单只读工具，catalog 为空，不能派发 Skill 或创建 Issue。当前可用路径是经用户明确授权后由可信宿主直接调用 GitHub 工具；不是军团原生接管。Work/portable 宿主须实际发现本 Skill，并独立验证路由。不得扩大只读白名单、绕开持久化或 sink 原子写入门禁；GitHub Issue 创建未证实具备原子防重能力，不能标记 sinkAtomic=true。
 - 没有 GitHub 写权限、实际任务入口或语音文件取得能力，明确阻塞。严禁 eSpeak 等低质降级。
 
 ## 最短执行路径
