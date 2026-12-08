@@ -1,0 +1,87 @@
+"""Original reusable offline scene renderer: Pillow and FFmpeg; no external assets."""
+import json, math, argparse, subprocess
+from pathlib import Path
+from functools import lru_cache
+from PIL import Image, ImageDraw, ImageFont
+W,H=960,540
+THEMES={'monokai':('#181a20','#292d35','#f7f6ed','#9da1ae','#a6e22e','#66d9ef','#ae81ff'),'editorial':('#f8f5ed','#e8e4dc','#20272b','#606570','#205b55','#306b9b','#a34b35'),'midnight':('#081421','#122739','#e9f2fc','#8ca8bf','#70e1c3','#69afff','#d9a7ff')}
+KINDS={'type':(2,3),'branch':(3,3),'hub':(3,5),'cycle':(3,5),'verdict':(2,4),'timeline':(2,5),'bars':(2,6)}
+def ease(x):
+    x=max(0,min(1,x)); return x*x*(3-2*x)
+def validate(s):
+    if s['theme'] not in THEMES or s['fps'] not in (12,24,30) or not s['scenes']: raise ValueError('invalid spec')
+    for q in s['scenes']:
+        lo,hi=KINDS[q['kind']]; n=len(q['items']); beats=q['beats']
+        if not lo<=n<=hi or len(beats)!=n or type(q['frames'])!=int or q['frames']<s['fps'] or any(not 0<=b<q['frames']/s['fps'] for b in beats): raise ValueError('invalid scene timing/items')
+        if not 0<len(q['title'])<=28 or len(q['caption'])>52 or any(not isinstance(x,str) or not 0<len(x)<=16 for x in q['items']): raise ValueError('invalid text')
+        if q['kind']=='bars' and (len(q['values'])!=n or any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 for v in q['values']) or max(q['values'])<=0 or not q.get('source') or not q.get('unit')): raise ValueError('bars require values, source and units')
+    return s
+class Renderer:
+    def __init__(self,spec,font): self.s=validate(spec); self.font=font
+    @lru_cache(maxsize=50)
+    def ft(self,n): return ImageFont.truetype(self.font,n)
+    def frame(self,q,k,index):
+        bg,panel,fg,muted,a,b,c=THEMES[self.s['theme']]; im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im); t=k/self.s['fps']; items=q['items']; n=len(items); cs=[a,b,c,a,b,c]
+        def text(x,y,s,z,col=fg,anchor='lm',mw=850):
+            while z>12 and self.ft(z).getlength(s)>mw: z-=2
+            d.text((x,y),s,font=self.ft(z),fill=col,anchor=anchor)
+        def v(i): return ease((t-q['beats'][i])/.55)
+        def box(x,y,w,h,label,col,i):
+            r=v(i)
+            if not r:return
+            y+=14*(1-r); d.rounded_rectangle((x,y,x+w,y+h),radius=10,fill=panel,outline=col,width=2); text(x+w/2,y+h/2,label,24,col,'mm',w-15)
+        def line(x,y,xx,yy,col,r):
+            if r:d.line((x,y,x+(xx-x)*r,y+(yy-y)*r),fill=col,width=3)
+        text(44,28,'ORG-SKILLS / MOTION STUDY',14,muted); text(916,28,f'{index+1:02d} / {len(self.s["scenes"]):02d}',14,muted,'rm'); d.line((44,52,916,52),fill=panel,width=2); text(44,84,q['title'],33)
+        kind=q['kind']
+        if kind=='type':
+            for i,label in enumerate(items):
+                r=v(i)
+                if r: text(78+28*(1-r),185+i*87,label,55 if i==n-1 else 43,cs[i]); d.rectangle((78,221+i*87,78+720*r,224+i*87),fill=cs[i])
+        elif kind=='branch':
+            box(360,150,240,64,items[0],a,0); line(480,214,480,256,a,v(1)); line(480,256,230,256,b,v(1)); line(480,256,730,256,c,v(2)); line(230,256,230,295,b,v(1)); line(730,256,730,295,c,v(2)); box(94,295,272,80,items[1],b,1); box(594,295,272,80,items[2],c,2)
+        elif kind in ('hub','cycle'):
+            cx,cy=480,286; pts=[(cx+286*math.cos(-math.pi/2+2*math.pi*i/n),cy+112*math.sin(-math.pi/2+2*math.pi*i/n)) for i in range(n)]
+            if kind=='hub':
+                d.ellipse((419,225,541,347),fill=panel,outline=a,width=3); text(cx,cy,q.get('center','协作'),26,a,'mm')
+                for i,(x,y) in enumerate(pts):
+                    length=math.hypot(x-cx,y-cy); line(cx+62*(x-cx)/length,cy+62*(y-cy)/length,x,y,cs[i],v(i))
+            else:
+                for i,(x,y) in enumerate(pts):line(x,y,*pts[(i+1)%n],cs[i],v((i+1)%n))
+                text(cx,cy,q.get('center','闭环'),28,fg,'mm')
+            for i,(x,y) in enumerate(pts):box(x-85,y-28,170,56,items[i],cs[i],i)
+        elif kind=='verdict':
+            for i,label in enumerate(items):box(78,150+i*68,804,58,label,cs[i],i)
+        elif kind=='timeline':
+            line(110,285,850,285,muted,ease(t));
+            for i,label in enumerate(items):
+                x=110+i*740/(n-1); r=v(i)
+                if r:d.ellipse((x-8,277,x+8,293),fill=cs[i]); text(x,242 if i%2==0 else 330,label,22,cs[i],'mm',150)
+        elif kind=='bars':
+            mx=max(q['values']); text(825,130,q['unit'],15,muted,'rm'); text(75,420,q['source'],15,muted)
+            for i,(label,val) in enumerate(zip(items,q['values'])):
+                y=150+i*41; r=v(i); text(75,y+12,label,19,mw=190)
+                if r:
+                    end=260+540*val/mx*r; d.rectangle((260,y,end,y+25),fill=cs[i]); text(end+8,y+12,str(val),17)
+        d.line((44,450,916,450),fill=panel,width=2); text(44,476,q['caption'],19,mw=872); d.rectangle((44,515,916,518),fill=panel); d.rectangle((44,515,44+872*k/max(1,q['frames']-1),518),fill=a)
+        return im
+
+def render(s,font,out,audio=None):
+    r=Renderer(s,font); fps=s['fps']; dur=sum(q['frames'] for q in s['scenes'])/fps
+    if out.exists(): raise FileExistsError(out)
+    cmd=['ffmpeg','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-']
+    if audio:
+        ad=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(audio)]))
+        if abs(ad-dur)>1/fps+.001:raise ValueError('audio duration mismatch')
+        cmd+=['-i',str(audio),'-map','0:v','-map','1:a','-c:a','aac','-b:a','192k']
+    cmd+=['-c:v','libx264','-preset','ultrafast','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart','-y',str(out)]
+    p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
+    try:
+        for i,q in enumerate(s['scenes']):
+            for k in range(q['frames']):p.stdin.write(r.frame(q,k,i).tobytes())
+        p.stdin.close()
+        if p.wait():raise RuntimeError('render failed')
+    except BaseException:p.kill();p.wait();raise
+    subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-f','null','-'],check=True)
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('spec',type=Path);p.add_argument('output',type=Path);p.add_argument('--font',required=True);p.add_argument('--audio',type=Path);a=p.parse_args();render(json.loads(a.spec.read_text(encoding='utf8')),a.font,a.output,a.audio)
