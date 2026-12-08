@@ -58,6 +58,14 @@ function webTaskLegion({tools, grant, select, authorize}) {
     } catch(e) {if(absent(e))return null;throw e;}
   }
   async function identify(sha) {
+    // The branch head is authoritative before the asynchronous search index catches up.
+    // Fall back to history search only if HEAD does not prove this exact creation.
+    if(!sha) {
+      const head=result(await commit({repo_full_name:g.repository_full_name,commit_sha:g.branch}))?.commit;
+      if(/^[a-f0-9]{40}$/.test(head?.sha||"") && head.message===message &&
+          head.files?.length===1 && head.files[0]?.filename===path &&
+          (await observe(head.sha))?.content===g.content) return head.sha;
+    }
     const candidates=sha?[sha]:result(await search({repository_full_name:g.repository_full_name,query:message,topn:20}))?.commits?.map(c=>c.sha)||[];
     const matched=[];
     for(const candidate of [...new Set(candidates)]) {
@@ -69,7 +77,7 @@ function webTaskLegion({tools, grant, select, authorize}) {
     }
     return matched.length===1?matched[0]:null;
   }
-  async function run(task,{knownCommit}={}) {
+  async function run(task,{knownCommit,recoverOnly=false}={}) {
     const route=await select({task,skills:[g.skill],operation:"create-only public task"});
     if(route?.skill!==g.skill || route?.id!==g.id || route?.content!==g.content)
       throw Error("selection outside exact task grant");
@@ -79,7 +87,7 @@ function webTaskLegion({tools, grant, select, authorize}) {
     let f=await observe(), sha=knownCommit||null;
     if(f && f.content!==g.content)return {status:"CONFLICT",id:g.id,path,trace};
     if(!f) {
-      if(knownCommit)return {status:"UNKNOWN",id:g.id,path,trace,reason:"known task disappeared"};
+      if(knownCommit || recoverOnly)return {status:"UNKNOWN",id:g.id,path,trace,reason:"recovery path absent; no write"};
       try {
         const receipt=result(await create(args));
         sha=receipt?.commit_sha||null;
