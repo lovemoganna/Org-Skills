@@ -5,9 +5,22 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 W,H=960,540
 THEMES={'monokai':('#181a20','#292d35','#f7f6ed','#9da1ae','#a6e22e','#66d9ef','#ae81ff'),'editorial':('#f8f5ed','#e8e4dc','#20272b','#606570','#205b55','#306b9b','#a34b35'),'midnight':('#081421','#122739','#e9f2fc','#8ca8bf','#70e1c3','#69afff','#d9a7ff')}
-KINDS={'type':(2,3),'branch':(3,3),'hub':(3,5),'cycle':(3,5),'verdict':(2,4),'timeline':(2,5),'bars':(2,6),'code':(2,6),'parallax':(2,3)}
+KINDS={'type':(2,3),'branch':(3,3),'hub':(3,5),'cycle':(3,5),'verdict':(2,4),'timeline':(2,5),'bars':(2,6),'code':(2,6),'parallax':(2,3),'image':(1,2)}
 def ease(x):
     x=max(0,min(1,x)); return x*x*(3-2*x)
+def camera_box(width,height,aspect,zoom,focus):
+    if not all(math.isfinite(v) for v in (width,height,aspect,zoom,*focus)) or min(width,height,aspect)<=0 or not 1<=zoom<=1.6 or len(focus)!=2 or any(not 0<=v<=1 for v in focus): raise ValueError('invalid camera geometry')
+    cw=min(width,height*aspect)/zoom; ch=cw/aspect
+    x=min(max(focus[0]*width-cw/2,0),width-cw); y=min(max(focus[1]*height-ch/2,0),height-ch)
+    return (x,y,x+cw,y+ch)
+
+def local_asset(root,asset):
+    p=Path(asset)
+    if p.is_absolute() or '..' in p.parts: raise ValueError('asset must be local and relative')
+    root=Path(root).resolve(); result=(root/p).resolve()
+    if root not in result.parents or not result.is_file(): raise ValueError('asset missing or outside root')
+    return result
+
 def validate(s):
     if s['theme'] not in THEMES or s['fps'] not in (12,24,30) or not s['scenes']: raise ValueError('invalid spec')
     if type(s.get('scale',1)) is not int or s.get('scale',1) not in (1,2): raise ValueError('scale must be 1 or 2')
@@ -15,6 +28,11 @@ def validate(s):
         lo,hi=KINDS[q['kind']]; n=len(q['items']); beats=q['beats']
         if not lo<=n<=hi or len(beats)!=n or type(q['frames'])!=int or q['frames']<s['fps'] or any(not 0<=b<q['frames']/s['fps'] for b in beats): raise ValueError('invalid scene timing/items')
         if not 0<len(q['title'])<=28 or len(q['caption'])>52 or any(not isinstance(x,str) or not 0<len(x)<=16 for x in q['items']): raise ValueError('invalid text')
+        if q['kind']=='image':
+            if not isinstance(q.get('asset'),str) or not q.get('source') or len(q['source'])>60: raise ValueError('image asset and provenance required')
+            shots=q.get('camera',[])
+            if len(shots)!=2: raise ValueError('two camera keyframes required')
+            for shot in shots: camera_box(100,100,1.5,shot['zoom'],shot['focus'])
         if q['kind']=='code' and (len(q.get('code',[]))!=n or any(not isinstance(x,str) or not 0<len(x)<=58 for x in q['code'])): raise ValueError('invalid code lines')
         if q['kind']=='bars' and (len(q['values'])!=n or any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 for v in q['values']) or max(q['values'])<=0 or not q.get('source') or not q.get('unit')): raise ValueError('bars require values, source and units')
     return s
@@ -29,7 +47,14 @@ class ScaledDraw:
     def polygon(self,xy,*args,**kw):return self.d.polygon([self.coords(p) for p in xy],*args,**kw)
 
 class Renderer:
-    def __init__(self,spec,font): self.s=validate(spec); self.font=font; self.scale=spec.get("scale",1)
+    def __init__(self,spec,font,asset_root=None):
+        self.s=validate(spec); self.font=font; self.scale=spec.get("scale",1); self.asset_root=Path(asset_root or '.');self.images={}
+        for q in spec['scenes']:
+            if q['kind']=='image':
+                path=local_asset(self.asset_root,q['asset'])
+                with Image.open(path) as im:
+                    if im.width*im.height>30_000_000: raise ValueError('image too large')
+                    self.images[q['asset']]=im.convert('RGB')
     @lru_cache(maxsize=50)
     def ft(self,n): return ImageFont.truetype(self.font,n*self.scale)
     def frame(self,q,k,index):
@@ -98,11 +123,24 @@ class Renderer:
             text(96,172,'远景 / 中景 / 近景',19,fg)
             for i,label in enumerate(items):
                 if v(i):text(92,220+i*43,label,25,fg)
+        elif kind=='image':
+            source=self.images[q['asset']]; first,last=q['camera']; u=ease(t/max(.001,(q['frames']-1)/self.s['fps']))
+            zoom=first['zoom']+(last['zoom']-first['zoom'])*u
+            focus=[a0+(b0-a0)*u for a0,b0 in zip(first['focus'],last['focus'])]
+            crop=camera_box(source.width,source.height,832/275,zoom,focus)
+            shot=source.resize((832*self.scale,275*self.scale),Image.Resampling.LANCZOS,box=crop)
+            im.paste(shot,(64*self.scale,132*self.scale))
+            d.rounded_rectangle((75,143,350,178),radius=5,fill=bg)
+            text(87,160,items[0],18,fg,mw=245)
+            if n==2 and v(1):
+                d.rounded_rectangle((575,361,885,397),radius=5,fill=bg)
+                text(873,379,items[1],18,fg,'rm',286)
+            text(64,428,q['source'],13,muted,mw=832)
         d.line((44,450,916,450),fill=panel,width=2); text(44,476,q['caption'],19,mw=872); d.rectangle((44,515,916,518),fill=panel); d.rectangle((44,515,44+872*k/max(1,q['frames']-1),518),fill=a)
         return im
 
-def render(s,font,out,audio=None):
-    r=Renderer(s,font); fps=s['fps']; scale=s.get('scale',1); dur=sum(q['frames'] for q in s['scenes'])/fps
+def render(s,font,out,audio=None,asset_root=None):
+    r=Renderer(s,font,asset_root); fps=s['fps']; scale=s.get('scale',1); dur=sum(q['frames'] for q in s['scenes'])/fps
     if out.exists(): raise FileExistsError(out)
     cmd=['ffmpeg','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W*scale}x{H*scale}','-r',str(fps),'-i','-']
     if audio:
@@ -119,4 +157,4 @@ def render(s,font,out,audio=None):
     except BaseException:p.kill();p.wait();raise
     subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(out),'-f','null','-'],check=True)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('spec',type=Path);p.add_argument('output',type=Path);p.add_argument('--font',required=True);p.add_argument('--audio',type=Path);a=p.parse_args();render(json.loads(a.spec.read_text(encoding='utf8')),a.font,a.output,a.audio)
+    p=argparse.ArgumentParser();p.add_argument('spec',type=Path);p.add_argument('output',type=Path);p.add_argument('--font',required=True);p.add_argument('--audio',type=Path);a=p.parse_args();render(json.loads(a.spec.read_text(encoding='utf8')),a.font,a.output,a.audio,a.spec.parent)
