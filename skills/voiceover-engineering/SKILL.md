@@ -17,7 +17,7 @@ description: 在网页端或具备授权 GitHub 连接器的宿主中，将公�
 ## 最短执行路径
 
 1. 固定原文、音色、输入范围和验收口径。核实后端 HEAD 及当前身份。只有已授权公开任务才提交。
-2. 按 [网页调用协议](../loop/router_v2/WEB-LEGION.md) 构造 schema=1 的任务 JSON（id、text、voice、rate、pitch、volume），通过 webTaskLegion.run 提交 requests/<稳定ID>.json。仅在用户明确允许文稿长期公开于 Git 历史时执行。固定 ID 用于恢复；禁止另起 ID 逃避冲突。SUBMITTED 仅表示任务文件和提交已回读，不是音频完成。
+2. 按 [网页调用协议](../loop/router_v2/WEB-LEGION.md) 构造 schema=1 的任务 JSON（id、text、voice、rate、pitch、volume），通过 webTaskLegion.run 提交 requests/<稳定ID>.json。仅在用户明确允许文稿长期公开于 Git 历史时执行。固定 ID 用于恢复；恢复必须设置 recoverOnly:true，先核对分支 HEAD 再搜索历史提交，路径缺失时不创建；禁止另起 ID 逃避冲突。SUBMITTED 仅表示任务文件和提交已回读，不是音频完成。
 3. 用任务 commit SHA 查询 push 事件的 Edge TTS Web Request 工作流；唯一匹配后读取作业和 edge-tts-web-audio artifact。核对 request.json 中任务 ID、commit、请求 SHA-256、文稿 SHA-256 与参数。若找不到提交或运行，报告 UNKNOWN/未完成；不得盲重发。
 4. 获取 job 和 artifact，下载真实 ZIP。验证路径安全、ZIP CRC、报告 text_sha256、选择音色、原始 MP3 与匹配 WAV 的 SHA-256、完整解码及报告状态。核对 asr.json 的 raw_cer、归一化 CER 和实际转录。
 5. CER ≤ 5% 为初筛通过，非零错误须人工复核；忽略标点、空白及简繁体差异，不忽略词义差异。人类自然度、发音、节奏和情绪必须实际试听，无法听审则注明。
