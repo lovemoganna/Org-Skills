@@ -16,6 +16,7 @@ description: 制作或批量生产知识解说、概念解释和信息图视频�
 - 宿主降级：先检测本机工具和网络。Remotion 不可用时，有 FFmpeg 则按 [离线渲染与音轨替换](references/local-video.md) 走本地画面路径；不强制安装 Scrapling、Node 或联网服务。降级不等于达成复杂动画要求。
 - 新建视频：先读 [制作与音频](references/production.md)；使用现有工程，或用 `scripts/bootstrap.py` 复制附带的 Remotion 起点。
 - 复用本次认可风格：读 [已验证案例与预设](references/accepted-profile.md)。这是起点，不是固定画幅、题材、声音或时长限制。
+- 内容表达单调或需要新镜头时：读 [动态模板候选库](references/motion-template-library.md)。按信息关系选择场景和主题，先真实预览，保留原生产起点及原配音；候选离线预览不是高清生产替代品。默认中文旁白使用云希（用户另行指定优先），语速按任务决定。
 - 批量生产、恢复任务：读 [批量与状态](references/batch.md)，使用 `assets/batch-plan.json` 和 `assets/run-record.json`。
 - 验收或用户指出问题：读 [质量与反馈](references/quality-loop.md)。短改动只读相关条目，避免重新设计全片。
 
