@@ -4,8 +4,8 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-function loadWebCore() {
-  const context = vm.createContext(Object.create(null));
+function loadWebCore(withTimers = false) {
+  const context = vm.createContext(withTimers ? {setTimeout, clearTimeout} : Object.create(null));
   for (const name of ['legion_host', 'natural_host', 'web_legion']) {
     const file = path.resolve(__dirname, '..', `${name}.js`);
     vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
@@ -107,4 +107,77 @@ test('recoverOnly never creates an absent task',async()=>{
   const result=await f.make().run('recover missing',{recoverOnly:true});
   assert.equal(result.status,'UNKNOWN');
   assert.equal(f.writes(),0);
+});
+
+for (const mode of ['normal', 'permanent', '503', 'reject', 'hang', 'late', 'late-reject']) {
+  test('read isolation: ' + mode, async () => {
+    const core = loadWebCore(true), calls = [];
+    let late, rejectLate, checks = 0;
+    const pending = new Promise((resolve, reject) => { late = resolve; rejectLate = reject; });
+    const actions = ['a','b','c','d','e','f'].map(id => ({
+      id, kind:'tool', target:'test.read', args:{id},
+      depends_on: id === 'e' ? ['b'] : id === 'f' ? ['a'] : []
+    }));
+    const runner = core.webLegion(core, {
+      readTimeoutMs:20,
+      tools:{mcp__fixture_read:async ({id}) => {
+        calls.push(id);
+        if (id === 'a') {
+          if (['hang','late','late-reject'].includes(mode)) return pending;
+          if (mode === 'permanent') throw Error('permanent fixture');
+          if (mode === '503' && calls.filter(x => x === 'a').length === 1) {
+            const error = Error('fixture 503'); error.status = 503; throw error;
+          }
+        }
+        return {ok:true,id};
+      }},
+      approvedAdapters:{'test.read':{effect:'read',names:['mcp__fixture_read'],check:x=>x.ok===true}},
+      select:async()=>({actions,acceptance:actions.map(x=>({id:x.id,evidence_from:[x.id]}))}),
+      verify:async()=>{checks++;return {checks:actions.map(x=>({id:x.id,passed:mode!=='reject',evidence:{fixture:true}}))};}
+    });
+    let watchdog;
+    let out;
+    try {
+      out = await Promise.race([runner.run(mode),new Promise((_,reject)=>{
+        watchdog=setTimeout(()=>reject(Error('outer watchdog')),1000);
+      })]);
+    } finally { clearTimeout(watchdog); }
+    const ok = ['normal','503','reject'].includes(mode);
+    assert.equal(out.status,ok?(mode==='reject'?'NOT_VERIFIED':'VERIFIED'):'FAILED');
+    for (const id of ['a','b','c','d','e']) assert.ok(calls.includes(id),id+' not executed');
+    assert.equal(calls.includes('f'),ok);
+    assert.equal(calls.filter(id=>id==='a').length,mode==='503'?2:1);
+    assert.equal(checks,ok?1:0);
+    if (['hang','late','late-reject'].includes(mode)) {
+      assert.equal(out.state.results.a.error,'READ_DEADLINE_EXCEEDED');
+      const before=JSON.stringify(out.state);
+      if(mode==='late-reject') rejectLate(Error('late provider error')); else if(mode==='late') late({ok:true});
+      await Promise.resolve(); await Promise.resolve();
+      assert.equal(JSON.stringify(out.state),before);
+    }
+  });
+}
+test('deadline option requires valid host timer support',()=>{
+  const config={tools:{mcp__fixture_read:async()=>({ok:true})},approvedAdapters:{'test.read':{effect:'read',names:['mcp__fixture_read'],check:x=>x.ok}},select:async()=>({}),verify:async()=>({})};
+  for(const value of [0,-1,1.5,600001,'20']) {
+    const core=loadWebCore(true);
+    assert.throws(()=>core.webLegion(core,{...config,readTimeoutMs:value}),/readTimeoutMs requires/);
+  }
+  const core=loadWebCore();
+  assert.throws(()=>core.webLegion(core,{...config,readTimeoutMs:20}),/readTimeoutMs requires/);
+});
+test('mixed read/write failure still halts before write',async()=>{
+  const core=loadWebCore(true),calls=[];
+  const engine=core.legionHost({
+    mcp__fixture_read:async()=>{calls.push('read');throw Error('fixture');},
+    mcp__GitHub__create_file:async()=>{calls.push('write');return{result:{commit_sha:'fixture'}};}
+  },{readTimeoutMs:20,checkpoint:async()=>{},authorizeWrite:async()=>true,
+    approvedAdapters:{'test.read':{effect:'read',names:['mcp__fixture_read'],check:x=>x.ok}}});
+  const state=engine.init({id:'mixed',goal:'fixture',steps:[
+    {id:'a',kind:'tool',target:'test.read',args:{},depends_on:[]},
+    {id:'w',kind:'tool',target:'github.create_file',args:{path:'fixture',content:'fixture'},depends_on:[]}
+  ],acceptance:[{id:'all',evidence_from:['a','w']}]});
+  const out=await engine.advance(state);
+  assert.equal(out.state.status,'FAILED');
+  assert.equal(calls.join(','),'read');
 });
