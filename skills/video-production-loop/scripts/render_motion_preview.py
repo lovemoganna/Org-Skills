@@ -5,25 +5,37 @@ from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 W,H=960,540
 THEMES={'monokai':('#181a20','#292d35','#f7f6ed','#9da1ae','#a6e22e','#66d9ef','#ae81ff'),'editorial':('#f8f5ed','#e8e4dc','#20272b','#606570','#205b55','#306b9b','#a34b35'),'midnight':('#081421','#122739','#e9f2fc','#8ca8bf','#70e1c3','#69afff','#d9a7ff')}
-KINDS={'type':(2,3),'branch':(3,3),'hub':(3,5),'cycle':(3,5),'verdict':(2,4),'timeline':(2,5),'bars':(2,6)}
+KINDS={'type':(2,3),'branch':(3,3),'hub':(3,5),'cycle':(3,5),'verdict':(2,4),'timeline':(2,5),'bars':(2,6),'code':(2,6),'parallax':(2,3)}
 def ease(x):
     x=max(0,min(1,x)); return x*x*(3-2*x)
 def validate(s):
     if s['theme'] not in THEMES or s['fps'] not in (12,24,30) or not s['scenes']: raise ValueError('invalid spec')
+    if type(s.get('scale',1)) is not int or s.get('scale',1) not in (1,2): raise ValueError('scale must be 1 or 2')
     for q in s['scenes']:
         lo,hi=KINDS[q['kind']]; n=len(q['items']); beats=q['beats']
         if not lo<=n<=hi or len(beats)!=n or type(q['frames'])!=int or q['frames']<s['fps'] or any(not 0<=b<q['frames']/s['fps'] for b in beats): raise ValueError('invalid scene timing/items')
         if not 0<len(q['title'])<=28 or len(q['caption'])>52 or any(not isinstance(x,str) or not 0<len(x)<=16 for x in q['items']): raise ValueError('invalid text')
+        if q['kind']=='code' and (len(q.get('code',[]))!=n or any(not isinstance(x,str) or not 0<len(x)<=58 for x in q['code'])): raise ValueError('invalid code lines')
         if q['kind']=='bars' and (len(q['values'])!=n or any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 for v in q['values']) or max(q['values'])<=0 or not q.get('source') or not q.get('unit')): raise ValueError('bars require values, source and units')
     return s
+class ScaledDraw:
+    def __init__(self,im,scale): self.d=ImageDraw.Draw(im);self.s=scale
+    def coords(self,xy): return tuple(round(v*self.s) for v in xy)
+    def text(self,xy,*args,**kw):return self.d.text(self.coords(xy),*args,**kw)
+    def line(self,xy,*args,width=1,**kw):return self.d.line(self.coords(xy),*args,width=width*self.s,**kw)
+    def rectangle(self,xy,*args,width=1,**kw):return self.d.rectangle(self.coords(xy),*args,width=width*self.s,**kw)
+    def rounded_rectangle(self,xy,*args,radius=0,width=1,**kw):return self.d.rounded_rectangle(self.coords(xy),*args,radius=radius*self.s,width=width*self.s,**kw)
+    def ellipse(self,xy,*args,width=1,**kw):return self.d.ellipse(self.coords(xy),*args,width=width*self.s,**kw)
+    def polygon(self,xy,*args,**kw):return self.d.polygon([self.coords(p) for p in xy],*args,**kw)
+
 class Renderer:
-    def __init__(self,spec,font): self.s=validate(spec); self.font=font
+    def __init__(self,spec,font): self.s=validate(spec); self.font=font; self.scale=spec.get("scale",1)
     @lru_cache(maxsize=50)
-    def ft(self,n): return ImageFont.truetype(self.font,n)
+    def ft(self,n): return ImageFont.truetype(self.font,n*self.scale)
     def frame(self,q,k,index):
-        bg,panel,fg,muted,a,b,c=THEMES[self.s['theme']]; im=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(im); t=k/self.s['fps']; items=q['items']; n=len(items); cs=[a,b,c,a,b,c]
+        bg,panel,fg,muted,a,b,c=THEMES[self.s['theme']]; im=Image.new('RGB',(W*self.scale,H*self.scale),bg); d=ScaledDraw(im,self.scale); t=k/self.s['fps']; items=q['items']; n=len(items); cs=[a,b,c,a,b,c]
         def text(x,y,s,z,col=fg,anchor='lm',mw=850):
-            while z>12 and self.ft(z).getlength(s)>mw: z-=2
+            while z>12 and self.ft(z).getlength(s)>mw*self.scale: z-=2
             d.text((x,y),s,font=self.ft(z),fill=col,anchor=anchor)
         def v(i): return ease((t-q['beats'][i])/.55)
         def box(x,y,w,h,label,col,i):
@@ -63,18 +75,41 @@ class Renderer:
                 y=150+i*41; r=v(i); text(75,y+12,label,19,mw=190)
                 if r:
                     end=260+540*val/mx*r; d.rectangle((260,y,end,y+25),fill=cs[i]); text(end+8,y+12,str(val),17)
+        elif kind=='code':
+            d.rounded_rectangle((68,132,892,423),radius=12,fill=panel,outline=muted)
+            for i in range(3):d.ellipse((86+i*16,145,95+i*16,154),fill=cs[i])
+            text(865,150,'CODE / STEP TRACE',12,muted,'rm')
+            active=max((i for i in range(n) if t>=q['beats'][i]),default=-1)
+            for i,code in enumerate(q['code']):
+                y=190+i*36
+                if i==active:d.rounded_rectangle((82,y-15,878,y+15),radius=4,fill=bg,outline=a)
+                text(96,y,str(i+1),16,muted)
+                color=a if i==active else fg if i<active else muted
+                text(128,y,code,21,color,mw=530)
+                if i<=active:text(860,y,items[i],17,cs[i],'rm',175)
+        elif kind=='parallax':
+            u=ease(t/(q['frames']/self.s['fps'])); shift=90*u
+            layer=Image.new('RGB',(832*self.scale,287*self.scale),panel); ld=ScaledDraw(layer,self.scale)
+            for j,(depth,col,base) in enumerate(((.18,muted,148),(.45,b,213),(1,c,282))):
+                points=[(-150,287)] + [(i*105-120-shift*depth,base-32*math.sin(i*1.41+j)) for i in range(12)] + [(1150,287)]
+                ld.polygon(points,fill=col)
+            im.paste(layer,(64*self.scale,132*self.scale))
+            d.rounded_rectangle((83,150,380,195),radius=7,fill=bg)
+            text(96,172,'远景 / 中景 / 近景',19,fg)
+            for i,label in enumerate(items):
+                if v(i):text(92,220+i*43,label,25,fg)
         d.line((44,450,916,450),fill=panel,width=2); text(44,476,q['caption'],19,mw=872); d.rectangle((44,515,916,518),fill=panel); d.rectangle((44,515,44+872*k/max(1,q['frames']-1),518),fill=a)
         return im
 
 def render(s,font,out,audio=None):
-    r=Renderer(s,font); fps=s['fps']; dur=sum(q['frames'] for q in s['scenes'])/fps
+    r=Renderer(s,font); fps=s['fps']; scale=s.get('scale',1); dur=sum(q['frames'] for q in s['scenes'])/fps
     if out.exists(): raise FileExistsError(out)
-    cmd=['ffmpeg','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-']
+    cmd=['ffmpeg','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W*scale}x{H*scale}','-r',str(fps),'-i','-']
     if audio:
         ad=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(audio)]))
         if abs(ad-dur)>1/fps+.001:raise ValueError('audio duration mismatch')
         cmd+=['-i',str(audio),'-map','0:v','-map','1:a','-c:a','aac','-b:a','192k']
-    cmd+=['-c:v','libx264','-preset','ultrafast','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart','-y',str(out)]
+    cmd+=['-c:v','libx264','-preset','ultrafast','-threads','4','-crf','22','-pix_fmt','yuv420p','-movflags','+faststart','-y',str(out)]
     p=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     try:
         for i,q in enumerate(s['scenes']):
