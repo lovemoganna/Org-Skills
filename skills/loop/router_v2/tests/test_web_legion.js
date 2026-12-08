@@ -59,7 +59,7 @@ function taskFixture(core, mode='normal') {
     mcp__GitHub__fetch_file:async a=>{if(!stored)throw Error('404 NOT_FOUND');return {result:{content:stored,sha:'blob'}}},
     mcp__GitHub__create_file:async a=>{writes++;if(mode==='before')throw Error('timeout');stored=a.content;if(mode==='after')throw Error('timeout');return {result:{commit_sha:sha}}},
     mcp__GitHub__fetch_commit:async()=>({result:{commit:{sha,message:'web-task: web-test-001',files:[{filename:path}]}}}),
-    mcp__GitHub__search_commits:async()=>({result:{commits:[{sha}]}})
+    mcp__GitHub__search_commits:async()=>({result:{commits:mode==='index-lag'?[]:[{sha}]}})
   };
   const make=(g=grant,auth=true,override={})=>core.webTaskLegion({tools,grant:g,select:async()=>({skill:g.skill,id:g.id,content:g.content,...override}),authorize:async()=>auth});
   return {grant,make,writes:()=>writes,sha};
@@ -90,5 +90,21 @@ test('authorization, public consent and selection mismatch block writes',async()
   await assert.rejects(f.make(f.grant,false).run('task'),/not authorized/);
   await assert.rejects(f.make(f.grant,true,{id:'wrong-id'}).run('task'),/outside exact task grant/);
   assert.throws(()=>f.make({...f.grant,publicApproved:false}),/invalid scoped public task grant/);
+  assert.equal(f.writes(),0);
+});
+
+test('recover exact branch HEAD while commit search index is empty',async()=>{
+  const f=taskFixture(loadWebCore(),'index-lag');
+  const original=await f.make().run('submit');
+  assert.equal(original.status,'SUBMITTED');
+  const resumed=await f.make().run('recover',{recoverOnly:true});
+  assert.equal(resumed.commit,f.sha);
+  assert.equal(resumed.status,'SUBMITTED');
+  assert.equal(f.writes(),1);
+});
+test('recoverOnly never creates an absent task',async()=>{
+  const f=taskFixture(loadWebCore());
+  const result=await f.make().run('recover missing',{recoverOnly:true});
+  assert.equal(result.status,'UNKNOWN');
   assert.equal(f.writes(),0);
 });
