@@ -49,3 +49,46 @@ test('rejects write adapters and steps beyond the approved read scope', async ()
   }), /only read adapters/);
   await assert.rejects(core.webLegion(core, config).run('Try a write'), /outside the web read scope/);
 });
+
+
+function taskFixture(core, mode='normal') {
+  const grant={repository_full_name:'owner/repo',branch:'main',prefix:'requests/',id:'web-test-001',skill:'voiceover-engineering',content:'{"text":"public"}\n',publicApproved:true};
+  const sha='a'.repeat(40), path='requests/web-test-001.json';
+  let stored=null, writes=0;
+  const tools={
+    mcp__GitHub__fetch_file:async a=>{if(!stored)throw Error('404 NOT_FOUND');return {result:{content:stored,sha:'blob'}}},
+    mcp__GitHub__create_file:async a=>{writes++;if(mode==='before')throw Error('timeout');stored=a.content;if(mode==='after')throw Error('timeout');return {result:{commit_sha:sha}}},
+    mcp__GitHub__fetch_commit:async()=>({result:{commit:{sha,message:'web-task: web-test-001',files:[{filename:path}]}}}),
+    mcp__GitHub__search_commits:async()=>({result:{commits:[{sha}]}})
+  };
+  const make=(g=grant,auth=true,override={})=>core.webTaskLegion({tools,grant:g,select:async()=>({skill:g.skill,id:g.id,content:g.content,...override}),authorize:async()=>auth});
+  return {grant,make,writes:()=>writes,sha};
+}
+
+test('scoped create, repeat, and conflicting payload never produce second write',async()=>{
+  const f=taskFixture(loadWebCore());
+  const a=await f.make().run('task');
+  assert.equal(a.status,'SUBMITTED');
+  assert.equal(a.commit,f.sha);
+  const b=await f.make().run('recover without receipt');
+  assert.equal(b.commit,a.commit);
+  assert.equal((await f.make({...f.grant,content:'different'}).run('conflict')).status,'CONFLICT');
+  assert.equal(f.writes(),1);
+});
+test('uncertain response after successful create is reconciled without replay',async()=>{
+  const f=taskFixture(loadWebCore(),'after');
+  assert.equal((await f.make().run('task')).status,'SUBMITTED');
+  assert.equal(f.writes(),1);
+});
+test('uncertain response before create remains unknown without replay',async()=>{
+  const f=taskFixture(loadWebCore(),'before');
+  assert.equal((await f.make().run('task')).status,'UNKNOWN');
+  assert.equal(f.writes(),1);
+});
+test('authorization, public consent and selection mismatch block writes',async()=>{
+  const core=loadWebCore(), f=taskFixture(core);
+  await assert.rejects(f.make(f.grant,false).run('task'),/not authorized/);
+  await assert.rejects(f.make(f.grant,true,{id:'wrong-id'}).run('task'),/outside exact task grant/);
+  assert.throws(()=>f.make({...f.grant,publicApproved:false}),/invalid scoped public task grant/);
+  assert.equal(f.writes(),0);
+});
