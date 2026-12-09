@@ -36,6 +36,7 @@ SUPPORT = {
     'wrong_event': (TICKETS, EVENTS + [(3, 'closed', EARLY)], .5),
     'event_boundary': (TICKETS, EVENTS + [(3, 'resolved', AS_OF)], 1.0),
     'duplicate_events': (TICKETS, EVENTS + [(1, 'resolved', EARLY)], .5),
+    'null_customer': (TICKETS + [(6, None, BEFORE)], EVENTS + [(6, 'resolved', EARLY)], .5),
     'empty_cohort': ([(1, 1, AFTER)], [(1, 'resolved', EARLY)], None),
 }
 
