@@ -1,5 +1,6 @@
 """Execute candidate SELECTs against trusted synthetic SQLite fixtures, not production data."""
 import argparse
+import hashlib
 import json
 import math
 import sqlite3
@@ -56,10 +57,14 @@ def fixtures(case):
         raise ValueError('unknown fixture contract')
 
 
-def evaluate(case, sql):
+def evaluate(case, sql, expected_alias=None):
     """Expected values are frozen independently of candidate SQL; results are fixture-scoped."""
+    if expected_alias is not None and (not isinstance(expected_alias, str) or not expected_alias.strip()):
+        raise ValueError("expected_alias must be a nonempty string")
+    frozen = list(fixtures(case))
+    contract_sha256 = hashlib.sha256(json.dumps([AS_OF, frozen, expected_alias], ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
     results = []
-    for name, tables, expected in fixtures(case):
+    for name, tables, expected in frozen:
         with closing(sqlite3.connect(':memory:')) as db:
             for ddl, insert, rows in tables:
                 db.execute(ddl)
@@ -81,7 +86,10 @@ def evaluate(case, sql):
             db.set_progress_handler(tick, 1000)
             actual, error = None, None
             try:
-                rows = db.execute(sql, {'as_of': AS_OF}).fetchmany(2)
+                cursor = db.execute(sql, {'as_of': AS_OF})
+                if expected_alias is not None and (not cursor.description or [col[0] for col in cursor.description] != [expected_alias]):
+                    raise ValueError('result column does not match accepted alias')
+                rows = cursor.fetchmany(2)
                 if len(rows) != 1 or len(rows[0]) != 1:
                     raise ValueError('expected exactly one scalar result')
                 actual = rows[0][0]
@@ -90,6 +98,8 @@ def evaluate(case, sql):
                 ok, error = False, str(exc)
             results.append({'fixture': name, 'expected': expected, 'actual': actual, 'pass': ok, 'error': error})
     return {'case': case, 'engine': 'SQLite '+sqlite3.sqlite_version, 'as_of': AS_OF,
+            'sql_sha256': hashlib.sha256(sql.encode('utf-8')).hexdigest(),
+            'contract_sha256': contract_sha256, 'expected_alias': expected_alias,
             'verdict': 'PASS' if all(r['pass'] for r in results) else 'FAIL', 'results': results}
 
 
@@ -97,7 +107,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('case', choices=('rfi', 'support'))
     parser.add_argument('sql_file', type=Path)
+    parser.add_argument('--expected-alias', help='independently accepted result alias; exact match')
     args = parser.parse_args()
-    receipt = evaluate(args.case, args.sql_file.read_text(encoding='utf-8'))
+    receipt = evaluate(args.case, args.sql_file.read_text(encoding='utf-8'), args.expected_alias)
     print(json.dumps(receipt, ensure_ascii=False, indent=2))
     raise SystemExit(0 if receipt['verdict'] == 'PASS' else 1)
