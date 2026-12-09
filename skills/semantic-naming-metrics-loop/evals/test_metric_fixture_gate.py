@@ -38,6 +38,12 @@ class GateTest(unittest.TestCase):
         q = SUPPORT.replace('e.ticket_id=t.ticket_id', 'e.ticket_id IN (SELECT x.ticket_id FROM tickets x WHERE x.customer_id=t.customer_id)')
         self.assertEqual(evaluate('support', q)['verdict'], 'FAIL')
 
+    def test_null_customer_mutant(self):
+        q = '''WITH e AS (SELECT customer_id, MAX(EXISTS(SELECT 1 FROM ticket_events v WHERE v.ticket_id=t.ticket_id AND v.event_type='resolved' AND v.event_at<=:as_of)) AS hit FROM tickets t WHERE sla_deadline<:as_of GROUP BY customer_id) SELECT 1.0*SUM(hit)/NULLIF(COUNT(*),0) FROM e'''
+        r = evaluate('support', q)
+        self.assertEqual(r['verdict'], 'FAIL')
+        self.assertEqual(next(x['actual'] for x in r['results'] if x['fixture']=='null_customer'), 2/3)
+
     def test_non_scalar(self):
         self.assertEqual(evaluate('rfi', 'SELECT user_id FROM rfi_requests')['verdict'], 'FAIL')
 
