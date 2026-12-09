@@ -1,0 +1,12 @@
+PASS frontmatter
+PASS python boolean identifier + no unsolicited metrics
+PASS baseline wrong grain detected
+PASS corrected cohort user rate
+PASS empty cohort returns NULL
+PASS currency-specific totals
+PASS go compilation
+PASS go exported name
+PASS typescript mapping compiles
+PASS telemetry conventions not conflated
+PASS missing quality evidence marked blocked
+11 deterministic checks passed; SQLite 3.46.1; no independent model execution or production evidence.
