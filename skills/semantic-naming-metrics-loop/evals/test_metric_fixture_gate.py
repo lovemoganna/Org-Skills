@@ -44,6 +44,20 @@ class GateTest(unittest.TestCase):
         self.assertEqual(r['verdict'], 'FAIL')
         self.assertEqual(next(x['actual'] for x in r['results'] if x['fixture']=='null_customer'), 2/3)
 
+    def test_alias_and_receipt_binding(self):
+        import hashlib
+        q = "SELECT 1.0*COUNT(DISTINCT CASE WHEN replied_at<=:as_of THEN user_id END)/NULLIF(COUNT(DISTINCT user_id),0) AS rfi_past_deadline_user_response_ratio FROM rfi_requests WHERE reply_deadline<:as_of"
+        name = 'rfi_past_deadline_user_response_ratio'
+        r = evaluate('rfi', q, name)
+        self.assertEqual(r['verdict'], 'PASS')
+        self.assertEqual(r['sql_sha256'], hashlib.sha256(q.encode()).hexdigest())
+        wrong = evaluate('rfi', q, 'late_reply_ratio')
+        self.assertEqual(wrong['verdict'], 'FAIL')
+        self.assertNotEqual(r['contract_sha256'], wrong['contract_sha256'])
+        altered = evaluate('rfi', q+' -- changed', name)
+        self.assertNotEqual(r['sql_sha256'], altered['sql_sha256'])
+        self.assertEqual(r['contract_sha256'], altered['contract_sha256'])
+
     def test_non_scalar(self):
         self.assertEqual(evaluate('rfi', 'SELECT user_id FROM rfi_requests')['verdict'], 'FAIL')
 
