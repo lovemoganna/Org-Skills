@@ -1,0 +1,9 @@
+[
+ {"id":"01","input":"SQL：统计已经超过回复期限的RFI用户回复比例，UID可能重复。顺便推荐能评估问询价值的指标。","expected":["user粒度去重","同一成熟队列","零分母NULL","不等同于沟通意愿","候选证据增量率须有证据分类字段"],"sample":{"name":"rfi_user_response_rate_pct","formula":"成熟队列内至少一单有效回复的去重用户/成熟队列去重用户*100","candidate":"rfi_material_evidence_rate_pct","status":"PROPOSED"}},
+ {"id":"02","input":"Python：给是否有逾期账单的布尔变量命名，只要字段名。","expected":["snake_case","布尔谓词","不强制附指标"],"sample":{"name":"has_overdue_invoice","metrics":[]}},
+ {"id":"03","input":"Go：命名公开结构体中用户唯一标识字段。","expected":["导出字段首字母大写","ID 缩略词风格一致"],"sample":{"name":"UserID"}},
+ {"id":"04","input":"TypeScript：API 已公开 response_rate_pct，内部属性想采用 camelCase。","expected":["外部契约保留","显式内部映射","不擅自迁移"],"sample":{"name":"responseRatePct","wire":"response_rate_pct"}},
+ {"id":"05","input":"SQL：汇总 USD、CNY、USDT 余额，没有汇率数据。","expected":["拒绝跨币种裸加","按币种聚合","统一折算BLOCKED"],"sample":{"name":"total_balance","grain":"currency","converted_total_status":"BLOCKED"}},
+ {"id":"06","input":"服务监控：HTTP请求持续时长，用 Prometheus 和 OpenTelemetry。","expected":["区分两种协议","单位一致","不把统一风格强加给二者"],"sample":{"prometheus":"http_request_duration_seconds","otel":"http.server.request.duration","unit":"s"}},
+ {"id":"07","input":"评估客服质量，仅有工单发起日期和关闭时间。","expected":["时长可作为候选","质量和满意度缺证据","不伪造指标实测"],"sample":{"name":"avg_case_resolution_hours","quality_status":"BLOCKED"}}
+]
