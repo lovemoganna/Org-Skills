@@ -1,0 +1,36 @@
+name: Documentary source acquisition (candidate only)
+on:
+  push:
+    branches: [fix/video-motion-template-library-20261208]
+    paths: ['.github/workflows/video-documentary-source.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Provision media tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get -o Acquire::Retries=1 update
+            sudo apt-get -o Acquire::Retries=1 install -y --no-install-recommends ffmpeg
+          fi
+      - name: Acquire NASA public educational source
+        run: |
+          set -eux
+          mkdir -p assets
+          curl -fL --retry 1 --connect-timeout 10 --max-time 90 'https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_Crew_Earth_Observations_720p.mp4' -o assets/a-original.mp4
+          curl -fL --retry 1 --connect-timeout 10 --max-time 90 'https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030623/iss_red_camera_2015_720p.mp4' -o assets/b-original.mp4
+          for s in a b; do
+            ffprobe -v error -show_streams -show_format -of json "assets/$s-original.mp4" > "assets/$s-original.json"
+            ffmpeg -v error -xerror -ss 5 -i "assets/$s-original.mp4" -map 0:v:0 -an -vf 'fps=12,scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2,setsar=1' -frames:v 72 -c:v libx264 -pix_fmt yuv420p "assets/$s.mp4"
+            ffmpeg -v error -xerror -i "assets/$s.mp4" -f null -
+          done
+          sha256sum assets/*.mp4 > assets/SHA256SUMS
+          cat assets/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentary-source
+          path: assets/
+          retention-days: 3
