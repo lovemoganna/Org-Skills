@@ -72,6 +72,10 @@ jobs:
         run: |
           python skills/video-production-loop/studies/creative-review-r13/test_review_gate.py
           python -O skills/video-production-loop/studies/creative-review-r13/test_review_gate.py
+      - name: Strict final delivery contract regression
+        run: |
+          python skills/video-production-loop/tests/test_delivery_contract.py
+          python -O skills/video-production-loop/tests/test_delivery_contract.py
   browser-review:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
