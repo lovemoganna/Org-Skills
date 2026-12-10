@@ -1,0 +1,131 @@
+name: Video Engine Probe (candidate only)
+on:
+  push:
+    branches: [fix/video-motion-template-library-20261208]
+    paths: ['.github/workflows/video-engine-probe.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    name: actual ${{ matrix.engine }} render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [hyperframes, remotion, three]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Environment
+        run: |
+          node --version
+          npm --version
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            if ! timeout 120s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o APT::Update::Error-Mode=any update; then
+              timeout 120s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o APT::Update::Error-Mode=any update
+            fi
+            timeout 240s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+          command -v google-chrome
+          mkdir -p "$RUNNER_TEMP/engine-study"
+      - name: Render HyperFrames
+        if: matrix.engine == 'hyperframes'
+        working-directory: ${{ runner.temp }}/engine-study
+        run: |
+          set -eux
+          npm init -y
+          npm install --save-exact --no-audit --no-fund --fetch-retries=1 hyperframes@0.10.23 gsap@3.14.2
+          cp node_modules/gsap/dist/gsap.min.js .
+          cat > index.html <<'HTML'
+          <!doctype html><html><head><meta charset="utf-8"><script src="./gsap.min.js"></script><style>body{margin:0}#root{width:640px;height:360px;position:relative;background:#122127;overflow:hidden}svg{position:absolute;inset:0}text{font:20px sans-serif;fill:#e9eadf}</style></head><body>
+          <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="640" data-height="360" data-fps="24">
+          <svg class="clip" data-start="0" data-duration="3" data-track-index="0" width="640" height="360" viewBox="0 0 640 360">
+          <path d="M320 180 L180 180 M320 180 L460 180 M320 180 L320 70 M320 180 L320 290" stroke="#80b9b7" fill="none"/>
+          <g id="nodes" fill="#80b9b7"><circle cx="180" cy="180" r="18"/><circle cx="460" cy="180" r="18"/><circle cx="320" cy="70" r="18"/><circle cx="320" cy="290" r="18"/></g>
+          <circle id="core" cx="320" cy="180" r="46" fill="#e0c397"/><text x="320" y="325" text-anchor="middle">ONE TASK / FOUR ILLUSTRATIVE NODES</text></svg></div>
+          <script>window.__timelines={};const tl=gsap.timeline({paused:true});tl.fromTo("#nodes",{scale:0.45,transformOrigin:"center center"},{scale:1,duration:2.8,ease:"power2.inOut"},0);window.__timelines.main=tl;</script></body></html>
+          HTML
+          npx --no-install hyperframes render --output result.mp4 --fps 24 --quality draft
+      - name: Render Remotion
+        if: matrix.engine == 'remotion'
+        working-directory: ${{ runner.temp }}/engine-study
+        run: |
+          set -eux
+          npm init -y
+          npm install --save-exact --no-audit --no-fund --fetch-retries=1 remotion@4.0.547 @remotion/bundler@4.0.547 @remotion/renderer@4.0.547 react@18.3.1 react-dom@18.3.1
+          cat > entry.jsx <<'JS'
+          import React from 'react';
+          import {registerRoot, Composition, useCurrentFrame, interpolate, Easing} from 'remotion';
+          const Study=()=>{const f=useCurrentFrame();const scale=interpolate(f,[0,67],[.45,1],{easing:Easing.inOut(Easing.quad),extrapolateRight:'clamp'});return <svg width="640" height="360" viewBox="0 0 640 360" style={{background:'#122127'}}><path d="M320 180 L180 180 M320 180 L460 180 M320 180 L320 70 M320 180 L320 290" stroke="#80b9b7" fill="none"/><g transform={'translate(320 180) scale('+scale+') translate(-320 -180)'} fill="#80b9b7">{[[180,180],[460,180],[320,70],[320,290]].map(([x,y])=><circle key={x+','+y} cx={x} cy={y} r="18"/>)}</g><circle cx="320" cy="180" r="46" fill="#e0c397"/><text x="320" y="325" fill="#e9eadf" fontSize="20" textAnchor="middle">ONE TASK / FOUR ILLUSTRATIVE NODES</text></svg>};
+          registerRoot(()=> <Composition id="Study" component={Study} width={640} height={360} fps={24} durationInFrames={72}/>);
+          JS
+          cat > render.mjs <<'JS'
+          import {bundle} from '@remotion/bundler';
+          import {selectComposition,renderMedia} from '@remotion/renderer';
+          import path from 'node:path';
+          const serveUrl=await bundle({entryPoint:path.resolve('entry.jsx')});
+          const composition=await selectComposition({serveUrl,id:'Study',browserExecutable:process.env.CHROME});
+          await renderMedia({serveUrl,composition,codec:'h264',outputLocation:'result.mp4',concurrency:1,browserExecutable:process.env.CHROME});
+          JS
+          CHROME="$(command -v google-chrome)" node render.mjs
+      - name: Render Three.js
+        if: matrix.engine == 'three'
+        working-directory: ${{ runner.temp }}/engine-study
+        run: |
+          set -eux
+          npm init -y
+          npm install --save-exact --no-audit --no-fund --fetch-retries=1 three@0.187.0 playwright@1.51.1
+          cat > index.html <<'HTML'
+          <!doctype html><html><body style="margin:0;background:#122127"><script type="module">
+          import * as THREE from './node_modules/three/build/three.module.js';
+          const scene=new THREE.Scene();scene.background=new THREE.Color('#122127');const camera=new THREE.PerspectiveCamera(42,640/360,.1,100);camera.position.z=9;
+          const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,360);document.body.append(renderer.domElement);
+          scene.add(new THREE.HemisphereLight(0xf2eee0,0x223344,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(-3,4,5);scene.add(light);
+          const ball=(r,c)=>new THREE.Mesh(new THREE.SphereGeometry(r,32,24),new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:.15}));
+          const core=ball(.75,0xe0c397);scene.add(core);const nodes=[[2.3,0],[-2.3,0],[0,1.8],[0,-1.8]].map(([x,y])=>{const m=ball(.3,0x80b9b7);scene.add(m);return {m,x,y}});
+          window.seekFrame=f=>{let t=Math.min(1,f/67);t=t*t*(3-2*t);for(const {m,x,y} of nodes)m.position.set(x*(.45+.55*t),y*(.45+.55*t),.15*Math.sin(t*Math.PI));renderer.render(scene,camera);};
+          window.seekFrame(0);window.engineReady=THREE.REVISION;
+          </script></body></html>
+          HTML
+          cat > render.mjs <<'JS'
+          import {chromium} from 'playwright';import fs from 'node:fs/promises';import {spawnSync} from 'node:child_process';
+          const b=await chromium.launch({executablePath:process.env.CHROME,headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+          try{const p=await b.newPage({viewport:{width:640,height:360},deviceScaleFactor:1});await p.goto('http://127.0.0.1:8765/index.html');await p.waitForFunction(()=>!!window.engineReady);console.log('THREE revision',await p.evaluate(()=>window.engineReady));await fs.mkdir('frames');for(let f=0;f<72;f++){await p.evaluate(f=>window.seekFrame(f),f);await p.screenshot({path:'frames/'+String(f).padStart(3,'0')+'.png'});} }finally{await b.close();}
+          const s=spawnSync('ffmpeg',['-v','error','-framerate','24','-i','frames/%03d.png','-c:v','libx264','-pix_fmt','yuv420p','result.mp4'],{stdio:'inherit'});if(s.status!==0)throw Error('encode failed');
+          JS
+          python -m http.server 8765 --bind 127.0.0.1 >server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          CHROME="$(command -v google-chrome)" node render.mjs
+      - name: Verify actual media
+        working-directory: ${{ runner.temp }}/engine-study
+        run: |
+          set -eux
+          ffmpeg -v error -xerror -i result.mp4 -f null -
+          ffprobe -v error -show_streams -show_format -of json result.mp4 > probe.json
+          python - <<'PY'
+          import json
+          v=next(s for s in json.load(open('probe.json'))['streams'] if s['codec_type']=='video')
+          assert (v['width'],v['height'],v['r_frame_rate'],int(v['nb_frames']))==(640,360,'24/1',72),v
+          PY
+          ffmpeg -v error -i result.mp4 -map 0:v -f framemd5 frames.md5
+          python - <<'PY'
+          hashes=[x.split(',')[-1].strip() for x in open('frames.md5') if not x.startswith('#')]
+          assert len(hashes)==72 and len(set(hashes))>2
+          print('72 decoded frames; distinct frame hashes:',len(set(hashes)))
+          PY
+          sha256sum result.mp4
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: engine-probe-${{ matrix.engine }}
+          path: |
+            ${{ runner.temp }}/engine-study/result.mp4
+            ${{ runner.temp }}/engine-study/probe.json
+            ${{ runner.temp }}/engine-study/frames.md5
+            ${{ runner.temp }}/engine-study/package-lock.json
+          retention-days: 3

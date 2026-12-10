@@ -12,8 +12,12 @@ def main():
     p.add_argument('--spec',required=True,type=Path)
     p.add_argument('--out',required=True,type=Path)
     p.add_argument('--audio',choices=['required','optional','forbidden'],default='required')
+    p.add_argument('--delivery-contract',type=Path,help='Independent strict CFR MP4 delivery contract')
+    p.add_argument('--expected-contract-sha256',help='Previously locked SHA-256 of contract bytes')
     a=p.parse_args()
-    a.out.mkdir(parents=True,exist_ok=True)
+    if bool(a.delivery_contract)!=bool(a.expected_contract_sha256):p.error('provide both delivery contract and trusted digest')
+    strict=bool(a.delivery_contract)
+    a.out.mkdir(parents=True,exist_ok=not strict)
     report={'video':str(a.video.resolve()),'spec':str(a.spec.resolve()),'checks':{},'subjectiveReview':'not_checked'}
     try:
         s=json.loads(a.spec.read_text(encoding='utf-8-sig'))
@@ -21,6 +25,10 @@ def main():
         if not durations or any(n<=0 or abs(n-round(n))>1e-6 for n in durations):raise ValueError('Scene durations must be positive whole frames')
         frames=sum(round(n) for n in durations);seconds=frames/fps
         probe=json.loads(run(['ffprobe','-v','error','-count_frames','-show_streams','-show_format','-of','json',str(a.video)]))
+        if strict:
+            from delivery_contract import check_contract
+            report['deliveryContract']=check_contract(a.video,a.delivery_contract,a.expected_contract_sha256,s,a.audio,probe)
+            report['checks']['strictDeliveryContract']=True
         v=next(x for x in probe['streams'] if x['codec_type']=='video')
         has_audio=any(x['codec_type']=='audio' for x in probe['streams'])
         c=report['checks'];c['nonempty']=a.video.stat().st_size>0
@@ -52,6 +60,7 @@ def main():
         run(['ffmpeg','-y','-v','error','-i',str(a.video),'-vf','select='+expression,'-fps_mode','vfr',str(frame_dir/'review-%03d.png')])
         report['reviewFrames']=[{'frame':n,'seconds':n/fps,'file':str(frame_dir/f'review-{i:03}.png')} for i,n in enumerate(indices,1)]
         c['reviewFramesExtracted']=all(Path(x['file']).is_file() for x in report['reviewFrames'])
+        if strict:c['reviewFramesExtracted']=c['reviewFramesExtracted'] and len(list(frame_dir.glob('review-*.png')))==len(indices)
         with a.video.open('rb') as f:report['sha256']=hashlib.file_digest(f,'sha256').hexdigest()
         report['expected']={'frames':frames,'seconds':seconds,'width':s['width'],'height':s['height'],'fps':fps}
     except Exception as e:

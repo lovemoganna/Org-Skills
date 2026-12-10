@@ -1,0 +1,2 @@
+# R10 Footage Lab
+See ../../references/footage-r10.md and ../../references/render-engine-study.md. Actual study footage and original public archived page, audio, environment, trusted plans, reports and clips are in the conversation evidence bundle. The fixed adapter needs those files in the same local study directory; it imports footage.py. Source and per-shot JSON are preserved here; this is not a standalone video without the actual media, environment and locked plan. No realtime recording or new TTS claim.

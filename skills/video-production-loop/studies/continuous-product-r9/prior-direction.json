@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "promo",
+  "mode": "motion_led",
+  "frames": 480,
+  "concept": "object_metaphor",
+  "opening": "wireframe_sculpture",
+  "ending": "center_wordmark",
+  "style": {
+    "palette_reason": "paper and cobalt editorial metaphor for text and signal; not official brand colors",
+    "type_reason": "serif for manuscript, sans for factual product labels",
+    "motion_signature": "single red carrier along blue signal path"
+  },
+  "beats": [
+    {
+      "start": 0,
+      "end": 132,
+      "action": "tracking",
+      "shot": "graphic",
+      "transition": "fade",
+      "subject": "separate_chapter",
+      "intent": "follow the signal from manuscript toward actual audio",
+      "movement_reason": "follow the signal from manuscript toward actual audio"
+    },
+    {
+      "start": 132,
+      "end": 257,
+      "action": "state_change",
+      "shot": "graphic",
+      "transition": "fade",
+      "subject": "separate_chapter",
+      "intent": "reveal real waveform as original voice plays",
+      "movement_reason": "reveal real waveform as original voice plays"
+    },
+    {
+      "start": 257,
+      "end": 389,
+      "action": "evidence_reveal",
+      "shot": "graphic",
+      "transition": "fade",
+      "subject": "separate_chapter",
+      "intent": "follow the signal to actual audition page and output files",
+      "movement_reason": "follow the signal to actual audition page and output files"
+    },
+    {
+      "start": 389,
+      "end": 480,
+      "action": "tracking",
+      "shot": "graphic",
+      "transition": "fade",
+      "subject": "separate_chapter",
+      "intent": "resolve signal into brand mark and repository destination",
+      "movement_reason": "resolve signal into brand mark and repository destination"
+    }
+  ]
+}

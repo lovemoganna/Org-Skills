@@ -1,0 +1,44 @@
+name: Documentary source acquisition (candidate only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sources:
+    if: github.head_ref == 'fix/video-motion-template-library-20261208' || github.ref_name == 'fix/video-motion-template-library-20261208'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: a
+            url: https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_Crew_Earth_Observations_720p.mp4
+          - name: b
+            url: https://svs.gsfc.nasa.gov/vis/a030000/a030700/a030771/ISS_View_of_Planet_Earth_720p.mp4
+    steps:
+      - name: Provision media tools
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get -o Acquire::Retries=1 update
+            sudo apt-get -o Acquire::Retries=1 install -y --no-install-recommends ffmpeg
+          fi
+      - name: Acquire and normalize one credited source
+        env:
+          SOURCE_NAME: ${{ matrix.name }}
+          SOURCE_URL: ${{ matrix.url }}
+        run: |
+          set -eux
+          mkdir -p assets
+          curl -fL --retry 1 --connect-timeout 10 --max-time 90 "$SOURCE_URL" -o "assets/$SOURCE_NAME-original.mp4"
+          ffprobe -v error -show_streams -show_format -of json "assets/$SOURCE_NAME-original.mp4" > "assets/$SOURCE_NAME-original.json"
+          ffmpeg -v error -xerror -ss 5 -i "assets/$SOURCE_NAME-original.mp4" -map 0:v:0 -an -vf 'fps=12,scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2,setsar=1' -frames:v 72 -c:v libx264 -pix_fmt yuv420p "assets/$SOURCE_NAME.mp4"
+          ffmpeg -v error -xerror -i "assets/$SOURCE_NAME.mp4" -f null -
+          printf '%s\n' "$SOURCE_URL" > "assets/$SOURCE_NAME-url.txt"
+          sha256sum assets/*.mp4 > assets/SHA256SUMS
+          cat assets/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: documentary-source-${{ matrix.name }}
+          path: assets/
+          retention-days: 3

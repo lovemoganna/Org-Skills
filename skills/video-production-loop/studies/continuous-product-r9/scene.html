@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Edge TTS Studio — from text to signal</title><style>body{margin:0;overflow:hidden;background:#f3efe4}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style><canvas id="canvas" width="1920" height="1080"></canvas><script>
+'use strict';
+const W=1920,H=1080,FPS=24,DURATION=20,c=document.getElementById('canvas'),g=c.getContext('2d');let D,shot;
+const ink='#18282f',blue='#244db6',paper='#f3efe4',muted='#66747b',red='#ad462d',sans='"Noto Sans CJK SC", sans-serif',serif='"Noto Serif CJK SC", serif',mono='"DejaVu Sans Mono", monospace';
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,u)=>a+(b-a)*u;
+function text(x,y,s,n,color=ink,font=sans,weight=400,align='left'){g.font=`${weight} ${n}px ${font}`;g.textAlign=align;g.textBaseline='alphabetic';g.fillStyle=color;g.fillText(s,x,y)}
+function line(x,y,X,Y,col,width=2){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=col;g.lineWidth=width;g.stroke()}
+function rect(x,y,w,h,r,col){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=col;g.fill()}
+function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=col;g.fill()}
+function bg(){g.fillStyle=paper;g.fillRect(0,0,W,H);const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'rgba(255,255,255,.6)');q.addColorStop(1,'rgba(218,210,188,.22)');g.fillStyle=q;g.fillRect(0,0,W,H)}
+// Continuous camera: changes of shot scale are motivated by the object's location.
+const keys=[[0,520,540,1.10],[2.6,540,540,1.15],[4.2,1130,540,.91],[5.5,2120,540,1.24],[10.7,2120,540,1.24],[12.2,3570,540,1.34],[15.7,3570,540,1.34],[17.2,5200,540,1.25],[19.9583,5200,540,1.25]];
+function camera(t){let i=keys.findIndex(k=>k[0]>t);if(i<0)return keys.at(-1).slice(1);if(i===0)return keys[0].slice(1);let a=keys[i-1],b=keys[i],u=ease((t-a[0])/(b[0]-a[0]));return [mix(a[1],b[1],u),mix(a[2],b[2],u),mix(a[3],b[3],u)]}
+// All artwork occupies one coordinate space. No chapters hidden/shown.
+function scene(t){bg();let [cx,cy,z]=camera(t);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cx,-cy);
+// one uninterrupted signal line through manuscript, waveform and output
+for(let x=-500;x<5700;x+=85)line(x,165,x,890,'rgba(24,40,47,.045)',1);
+line(-600,530,5850,530,'#bac5cf',2);line(-600,530,660,530,blue,5);line(1160,530,1430,530,blue,5);line(2800,530,2850,900,blue,5);line(2850,900,3950,900,blue,5);line(3950,900,4000,530,blue,5);line(4000,530,5600,530,blue,5);
+// Origin: a paper object, not a card layout.
+g.save();g.shadowColor='rgba(31,41,52,.16)';g.shadowBlur=42;g.shadowOffsetY=15;rect(525,252,700,590,4,'#fffdf7');g.restore();
+text(-130,253,'EDGE TTS STUDIO',24,blue,mono,700);text(-130,390,'文字，',98,ink,serif,700);text(-130,515,'成为声音。',98,ink,serif,700);text(-130,610,'中文旁白合成与音色试听工具',30,muted);
+text(590,333,'公开文稿 / PUBLIC TEXT',22,blue,mono,700);text(590,430,'军团，是一套面向真实任务的',35,ink,serif,600);text(590,487,'人工智能技能协作体系。',35,ink,serif,600);line(590,560,1147,560,'#cbd3d7');text(590,643,'中文  ·  云希  ·  -5%',26,muted,mono);text(590,753,'INPUT',20,blue,mono,700);
+// The voice is the same material that flows from the page into the waveform.
+text(1430,260,'听见，真实输出。',70,ink,serif,700);text(1430,324,'云希 / zh-CN-YunxiNeural / 语速 -5%',25,blue,mono);
+const now=clamp((t-D.demo_start)/D.demo_duration), arr=D.waveform, x0=1430,w=1370;
+for(let j=0;j<180;j++){let p=arr[Math.round(j/179*(arr.length-1))],h=7+Math.sqrt(p)*285,x=x0+j/179*w;line(x,530-h/2,x,530+h/2,j/179<=now?blue:'#bac6d6',5)}
+const playX=x0+w*now;line(playX,370,playX,690,red,2);dot(playX,530,8,red);text(x0,720,'00:00',20,muted,mono);text(x0+w,720,'00:05.20',20,muted,mono,400,'right');text(x0,798,'原始 MP3 试听节选 · 实测波形',26,muted);
+// Proof: actual original audition-page screenshot, not a generated UI.
+text(2910,230,'不止一段声音。',62,ink,serif,700);text(2910,293,'可试听、可下载、可核验。',30,muted);
+g.save();g.shadowColor='rgba(24,40,47,.18)';g.shadowBlur=35;g.shadowOffsetY=12;rect(2910,335,1010,480,7,'#e7e9e7');g.restore();g.drawImage(shot,120,20,760,360,2920,345,990,460);text(2910,855,'原始试听页面截图裁切 · 非独立实时网站',23,muted);
+// Output artifacts as labels along the same line, not an invented product UI.
+const fileX=3965;['MP3','index.html','report.json'].forEach((s,i)=>{let y=404+i*92;dot(fileX,y-8,7,blue);text(fileX+22,y,s,28,ink,mono,600);});
+// Final destination: one line resolves into brand wave mark.
+for(let i=0;i<7;i++){let h=[22,46,75,120,75,46,22][i];rect(4555+i*26,530-h/2,9,h,4,blue)}
+text(4755,478,'Edge TTS Studio',70,ink,sans,700);text(4555,674,'通过 GitHub Actions 提交公开文稿，下载语音产物。',30,muted);text(4555,735,'github.com/lovemoganna/Edge-TTS-Studio',25,blue,mono);
+// Single moving carrier, position is a pure function of the same absolute clock.
+let guide,gy=530;if(t<5.5)guide=mix(660,1430,ease(t/5.5));else if(t<10.7)guide=playX;else if(t<12.2){const u=ease((t-10.7)/1.5);guide=mix(2800,2910,u);gy=guide<2850?mix(530,900,(guide-2800)/50):900;}else if(t<16){guide=mix(2910,3950,ease((t-12.2)/3.8));gy=900;}else{guide=mix(3950,4700,ease((t-16)/2.2));gy=guide<4000?mix(900,530,(guide-3950)/50):530;}dot(guide,gy,11,red);g.restore();
+// Screen layer: subtitles and disclosures never move with the world.
+if(t>=5.5&&t<10.7){rect(425,916,1070,86,3,'rgba(243,239,228,.96)');text(960,951,'军团，是一套面向真实任务的',34,ink,sans,500,'center');text(960,990,'人工智能技能协作体系。',34,ink,sans,500,'center')}
+let note=t<5.5?'项目演示 · Microsoft Edge 在线语音服务的非官方接口':t<11?'实际生成样本：2026-12-08 · 非实时合成演示':t<16?'实际产物示例 · 报告不代表发音、自然度已验收':'公开仓库 · 不提交敏感文稿 · 服务可能限流或停止';text(70,1040,note,20,muted);line(70,1058,1850,1058,'#c0c6c4',1);line(70,1058,70+1780*t/DURATION,1058,blue,2);
+}
+window.OPENER={W,H,DURATION,ready:false,async seekFrame(t){if(!Number.isFinite(t)||t<0||t>=DURATION)throw Error('time out of range');scene(t)}};
+window.configure=async data=>{D=data;shot=new Image();shot.src=D.page;await shot.decode();await document.fonts.ready;window.OPENER.ready=true;scene(0)};
+</script></html>

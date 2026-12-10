@@ -1,0 +1,23 @@
+{
+  "source": "a",
+  "start": 0,
+  "end": 126,
+  "in": 0,
+  "out": 72,
+  "rate_num": 1,
+  "rate_den": 1,
+  "hold": false,
+  "crop_from": [
+    0,
+    0,
+    960,
+    540
+  ],
+  "crop_to": [
+    0,
+    0,
+    912,
+    513
+  ],
+  "transition": "through_black"
+}
