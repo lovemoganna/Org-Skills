@@ -1,0 +1,3 @@
+# Creative Review Lab R13
+
+This candidate contains the tested review validator, unit tests and offline review HTML template. See ../../references/creative-review-r13.md. The actual three comparison pairs + one control, locked manifest and organizer version mapping are in the two separate conversation packages; not uploaded to Git. Do not give the organizer key to reviewers before review. HTML template is not a stand-alone working media session until populated with trusted authored manifest and media. Browser navigation/playback was denied in local host, form/source switching and export alone tested; all six actual MP4s independently decoded. Unit fixtures are not human judgments. No automatic release.

@@ -68,3 +68,7 @@ jobs:
         run: |
           python skills/video-production-loop/studies/narrative-r12/test_av_narrative.py
           python -O skills/video-production-loop/studies/narrative-r12/test_av_narrative.py
+      - name: Evidence-bound creative review regression
+        run: |
+          python skills/video-production-loop/studies/creative-review-r13/test_review_gate.py
+          python -O skills/video-production-loop/studies/creative-review-r13/test_review_gate.py
