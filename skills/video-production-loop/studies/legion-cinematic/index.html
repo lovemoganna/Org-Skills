@@ -13,6 +13,8 @@ const gold=mat(0xd0b07a),teal=mat(0x438e91),pale=mat(0xbdd6cf),muted=mat(0x37545
 const group=new THREE.Group();scene.add(group);
 const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.79,1),gold);group.add(core);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1.17,.035,8,64),pale);group.add(ring);
+const forms=[core.geometry,new THREE.OctahedronGeometry(.81,0),new THREE.IcosahedronGeometry(.79,1),new THREE.TorusGeometry(.64,.17,16,64),new THREE.BoxGeometry(1.22,1.22,1.22),new THREE.IcosahedronGeometry(.88,2)];
+const centers=[[0,0,0],[0,1.76,0],[0,0,0],[-1.85,-1.65,0],[0,0,0],[0,0,0]];
 const nodes=Array.from({length:5},(_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.32,24,16),i===4?gold:teal);group.add(m);return m});
 const edgeMat=new THREE.LineBasicMaterial({color:0x86bbb7,transparent:true,opacity:.65});
 const edges=Array.from({length:5},()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,edgeMat);group.add(l);return l});
@@ -22,22 +24,34 @@ const $=id=>document.getElementById(id);const labels=Array.from({length:6},()=>{
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};const V=a=>new THREE.Vector3(...a);
 const beats=[
 {at:0,k:'01 / 协作',title:'让任务真正完成',detail:'让不同技能围绕同一目标协作，\n而不是让模型说得更多。',core:'真实任务',names:['分析','制作','评测'],p:[[-2.5,1.8,.2],[2.6,1.5,-.7],[0,-2.35,.8]],links:[[0,-1],[1,-1],[2,-1]]},
-{at:10.56,k:'02 / 路由',title:'先明确目标，\n再选择路径',detail:'目标与约束 → 技能和工具\n简单任务直接处理；复杂任务拆分编排。',core:'目标与约束',names:['技能和工具','简单：直接处理','复杂：拆分编排'],p:[[0,1.9,.3],[-2.55,-1.65,0],[2.55,-1.65,.1]],links:[[-1,0],[0,1],[0,2]]},
+{at:10.56,k:'02 / 路由',title:'先明确目标，\n再选择路径',detail:'目标与约束 → 技能和工具\n简单任务直接处理；复杂任务拆分编排。',core:'目标与约束',names:['技能和工具','简单：直接处理','复杂：拆分编排'],p:[[0,-.05,.3],[-2.55,-1.8,0],[2.55,-1.8,.1]],links:[[-1,0],[0,1],[0,2]]},
 {at:21.3,k:'03 / 分工',title:'不同技能，\n各司其职',detail:'数据分析：业务与证据\n视频制作：脚本、配音与渲染\n质量评测：检查结果',core:'任务',names:['数据分析','视频制作','质量评测'],p:[[-2.6,1.5,.1],[2.6,1.5,.1],[0,-2.4,.6]],links:[[-1,0],[-1,1],[-1,2]]},
-{at:32.1,k:'04 / 纠错',title:'用证据驱动修复',detail:'保留成果 → 定位根因\n最小修复 → 回归验证\n没有新增证据，就停止重复。',core:'已有成果',names:['定位根因','最小修复','回归验证'],p:[[-2.25,1.7,.2],[2.25,1.7,.2],[0,-2.3,.2]],links:[[-1,0],[0,1],[1,2],[2,-1]]},
-{at:43.76,k:'05 / 验收',title:'提交不等于完成',detail:'权限边界与证据验收\n候选能力不等于正式发布。',core:'验收门槛',names:['已提交','候选能力','正式发布'],p:[[-2.6,1.55,.2],[-2.6,-1.55,.2],[2.7,0,.3]],links:[[0,-1],[1,-1],[-1,2]]},
+{at:32.1,k:'04 / 纠错',title:'用证据驱动修复',detail:'保留成果 → 定位根因\n最小修复 → 回归验证\n没有新增证据，就停止重复。',core:'已有成果',names:['定位根因','最小修复','回归验证'],p:[[-1.85,1.7,.2],[2.25,1.7,.2],[2.25,-1.65,.2]],links:[[-1,0],[0,1],[1,2],[2,-1]]},
+{at:43.76,k:'05 / 验收',title:'提交不等于完成',detail:'权限边界与证据验收\n候选能力不等于正式发布。',core:'满足验收条件',names:['已提交','候选能力','通过才发布'],p:[[-2.6,1.55,.2],[-2.6,-1.55,.2],[2.7,0,.3]],links:[[0,-1],[1,-1],[-1,2]]},
 {at:52.16,k:'06 / 结果',title:'更可靠的交付',detail:'更少的人为干预。\n以真实结果，而非过程汇报，衡量完成。',core:'可靠交付',names:['证据','权限','验证'],p:[[-2.3,1.7,.2],[2.3,1.7,.2],[0,-2.4,.3]],links:[[0,-1],[1,-1],[2,-1]]}];
 const cues=[[0,4.8,'军团，是一套面向真实任务的人工智能技能协作体系。'],[5.3,7.76,'它的目标，不是让模型说得更多，'],[8.3,10.02,'而是让任务真正完成。'],[10.56,14.12,'收到任务后，军团先明确目标与约束，'],[14.12,16.42,'再选择必要的技能和工具。'],[17,20.74,'简单任务直接处理，复杂任务才拆分编排。'],[21.3,23.18,'不同技能各司其职。'],[23.72,26.48,'数据分析负责理解业务与核对证据，'],[26.48,31.64,'视频制作负责脚本、配音与渲染，质量评测负责检查结果。'],[32.1,39.7,'执行失败时，先保留已有成果，定位根因，实施最小修复，再进行回归验证。'],[40.24,43.12,'没有新的有效证据，就停止重复。'],[43.76,52.16,'军团坚持权限边界和证据验收。已提交不等于已完成，候选能力也不等于正式发布。'],[52.16,56.74,'最终追求的是更可靠的交付，更少的人为干预。']];
 function seekFrame(f){const t=f/FPS;let i=beats.findLastIndex(b=>b.at<=t);let b=beats[i],prev=beats[Math.max(0,i-1)],u=smooth((t-b.at)/1.0),age=t-b.at;
 $('kicker').textContent=b.k;$('title').innerText=b.title;$('detail').innerText=b.detail;$('left').style.opacity=String(.75+.25*u);$('progress').style.width=(100*f/(N-1))+'%';const cue=cues.find(c=>t>=c[0]&&t<c[1]);$('sub').textContent=cue?cue[2]:'';$('sub').style.visibility=cue?'visible':'hidden';
-group.position.set(3.55,0,0);cam.position.set(.48*Math.sin(t*.09),.6+.24*Math.sin(t*.16),14.1-.45*Math.sin(t*.09));cam.lookAt(0,0,0);cam.updateMatrixWorld();
-core.rotation.set(.12*Math.sin(t*.4),t*.15,0);ring.rotation.set(.4*Math.sin(t*.3),.32*Math.cos(t*.22),t*.18);
+group.position.set(3.55,.48,0);group.scale.setScalar(.84);cam.position.set(.48*Math.sin(t*.09),.6+.24*Math.sin(t*.16),14.1-.45*Math.sin(t*.09));cam.lookAt(0,0,0);cam.updateMatrixWorld();
+core.position.copy(V(centers[Math.max(0,i-1)]).lerp(V(centers[i]),u));core.geometry=forms[i];core.rotation.set(.12*Math.sin(t*.4),t*.15,0);ring.position.copy(core.position);ring.visible=i!==3&&i!==4;ring.rotation.set(.4*Math.sin(t*.3),.32*Math.cos(t*.22),t*.18);
+const settled=i===0||age>=1.0;
 for(let j=0;j<nodes.length;j++){const n=nodes[j];n.visible=j<b.p.length;if(!n.visible)continue;const a=V(prev.p[j]||[0,0,0]),z=V(b.p[j]);n.position.copy(a.lerp(z,u));n.scale.setScalar(.75+.25*smooth(age-.35*j));}
 const pos=id=>id===-1?core.position:nodes[id].position;
-for(let j=0;j<edges.length;j++){const e=edges[j];e.visible=j<b.links.length;if(!e.visible)continue;const [a,z]=b.links[j],p=pos(a),q=pos(z),d=q.clone().sub(p);const l=d.length();if(l<.001){e.visible=false;continue}d.normalize();const r1=a===-1?.8:.34,r2=z===-1?.8:.34;const s=p.clone().addScaledVector(d,r1),end=q.clone().addScaledVector(d,-r2);const arr=e.geometry.attributes.position;arr.setXYZ(0,s.x,s.y,s.z);arr.setXYZ(1,end.x,end.y,end.z);arr.needsUpdate=true;e.geometry.computeBoundingSphere();}
+for(let j=0;j<edges.length;j++){const e=edges[j];e.visible=settled&&j<b.links.length;if(!e.visible)continue;const [a,z]=b.links[j],p=pos(a),q=pos(z),d=q.clone().sub(p);const l=d.length();if(l<.001){e.visible=false;continue}d.normalize();const r1=a===-1?.8:.34,r2=z===-1?.8:.34;const s=p.clone().addScaledVector(d,r1),end=q.clone().addScaledVector(d,-r2);const arr=e.geometry.attributes.position;arr.setXYZ(0,s.x,s.y,s.z);arr.setXYZ(1,end.x,end.y,end.z);arr.needsUpdate=true;e.geometry.computeBoundingSphere();}
 pulse.visible=i!==4&&age>1.1;if(pulse.visible){const j=Math.floor((age-1.1)/1.45)%b.links.length;const [a,z]=b.links[j];pulse.position.copy(pos(a)).lerp(pos(z),clamp(((age-1.1)%1.45)/1.25));}
 group.updateMatrixWorld(true);renderer.render(scene,cam);
-for(let j=0;j<labels.length;j++){const el=labels[j];const isCore=j===0;const v=isCore?core:nodes[j-1];const name=isCore?b.core:b.names[j-1];el.style.display=name?'block':'none';if(!name)continue;el.textContent=name;const world=v.getWorldPosition(new THREE.Vector3());world.y-=isCore?.94:.58;const q=world.project(cam);el.style.left=((q.x+1)*W/2)+'px';el.style.top=((1-q.y)*H/2)+'px';}
+for(let j=0;j<labels.length;j++){const el=labels[j];const isCore=j===0;const v=isCore?core:nodes[j-1];const name=isCore?b.core:b.names[j-1];el.style.display=name&&settled?'block':'none';if(!name||!settled)continue;el.textContent=name;const world=v.getWorldPosition(new THREE.Vector3());world.y-=isCore?.94:.58;const q=world.project(cam);el.style.left=((q.x+1)*W/2)+'px';el.style.top=((1-q.y)*H/2)+'px';}
 }
-window.seekFrame=seekFrame;window.engineReady=THREE.REVISION;seekFrame(0);
+// Gate actual projected label bounds, including the subtitle reserved region.
+// Every capture and reverse-seek calls this wrapper; a violation aborts render.
+const rect=e=>e.getBoundingClientRect();
+const overlaps=(a,b)=>a.left<b.right+6&&a.right+6>b.left&&a.top<b.bottom+6&&a.bottom+6>b.top;
+function auditFrame(f){
+  const visible=labels.filter(e=>e.style.display!=='none'), boxes=visible.map(rect), cap=rect($('sub'));
+  const maxY=Math.min(880,cap.top-12);
+  for(let i=0;i<boxes.length;i++){const a=boxes[i];if(a.left<825||a.right>1840||a.top<150||a.bottom>maxY)throw Error('layout safe-area frame='+f+' label='+visible[i].textContent+' rect='+JSON.stringify({x:a.x,y:a.y,w:a.width,h:a.height})+' capTop='+cap.top);
+  for(let j=0;j<i;j++)if(overlaps(a,boxes[j]))throw Error('label collision frame='+f+' '+visible[i].textContent+' / '+visible[j].textContent);}
+  if($('sub').style.visibility==='visible'&&(cap.left<100||cap.right>1820||cap.top<820||cap.bottom>990))throw Error('subtitle safe-area frame='+f);
+}
+window.seekFrame=f=>{seekFrame(f);auditFrame(f)};window.engineReady=THREE.REVISION;window.seekFrame(0);
 </script></body></html>
