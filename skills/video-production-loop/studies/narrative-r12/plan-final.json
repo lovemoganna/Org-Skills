@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "fps": 24,
+  "frames": 240,
+  "video": "visual.mp4",
+  "video_sha256": "b8c4260cdb51a765be6fa99e593bd2f8dd454208a5c4e0dbb002ac039d07af31",
+  "asr_report": "report-final.json",
+  "asr_sha256": "bc440ed222c99be87e7a84dc5fa7ed2929e99d8ce286364a10335d34f222da91",
+  "voice": "zh-CN-YunxiNeural",
+  "shots": [
+    {
+      "id": "a",
+      "kind": "shot",
+      "start": 0,
+      "end": 114
+    },
+    {
+      "id": "cut",
+      "kind": "transition",
+      "start": 114,
+      "end": 126
+    },
+    {
+      "id": "b",
+      "kind": "shot",
+      "start": 126,
+      "end": 240
+    }
+  ],
+  "cues": [
+    {
+      "id": 0,
+      "text": "在太空中，地球就在眼前。",
+      "audio": "cue-revision/cue-0.mp3",
+      "sha256": "b34a1ece01c06a4251c2c82b32da32ec69cfc55b9f29c458662c04bf5aca4a89",
+      "start_frame": 9,
+      "shot": "a"
+    },
+    {
+      "id": 1,
+      "text": "不同视角，同一颗星球。",
+      "audio": "cue-1.mp3",
+      "sha256": "c964e0ee0c2ed59f6b82821acfca337769b45ed379a05aeaf0c7e2c139cd5947",
+      "start_frame": 132,
+      "shot": "b"
+    }
+  ]
+}
