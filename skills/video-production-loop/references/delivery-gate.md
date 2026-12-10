@@ -1,0 +1,17 @@
+# Delivery gate — candidate V5 (2026-12-10)
+
+Scope: only the V4 Pillow/FFmpeg motion renderer. Preserve existing production paths and review-only caption status. This is a deterministic **plan** gate, not proof of actual motion, quality or delivery. No code copied from OpenMontage. Research: https://github.com/OpenMontageInc/OpenMontage/blob/main/lib/delivery_promise.py and https://github.com/OpenMontageInc/OpenMontage/blob/main/tools/video/video_compose.py. Their promise-lock principle is useful; extension/type-based motion classification and warning-on-validator-exception are not adopted.
+
+Before new candidate offline full-video production, record an independent promise (user requirements; explicit defaults; never modify to hide failure), then author the normal motion spec and direction sidecar. Execute:
+
+```sh
+node scripts/delivery_gate.mjs promise.json spec.json direction.json > plan-gate.json
+```
+
+Node 18+ required for this candidate gate; if unavailable, do not claim it passed. Preview experiments and original renderer calls retain existing interfaces. Nonzero/missing result blocks the candidate full-production path. `review_required` permits a render attempt, not delivery. Re-run for changed inputs; compare input hashes against the exact files used. Keep promise revision and user approval separately when requirements change. Do not use the sidecar as an authorization token.
+
+Promise example for the existing silent fixture: `{"version":1,"renderer":"offline_motion","visualMode":"semantic_explainer","audioMode":"silent","width":960,"height":540,"fps":12,"minSemanticSceneShare":0.5}`. Threshold is a project-specific explicit assumption, not an aesthetic standard. `motion_led` is unsupported by this scoped gate; route to another verified engine rather than relabeling. Audio modes: narration, bgm-only, silent. Direction example: `{"renderer":"offline_motion","audioMode":"silent","scenes":[{"kind":"timeline","frames":48,"role":"explain","intent":"呈现事件先后","viewerTakeaway":"先核实再处置","mechanism":"sequence"},{"kind":"bars","frames":48,"role":"evidence","intent":"比较数量","viewerTakeaway":"虚构数据的类别差异","mechanism":"comparison"}]}`.
+
+Mechanism mapping: branch/decision, hub/relationship, cycle/feedback, timeline/sequence, bars/comparison, code/execution, parallax/depth, image/reveal. Type/verdict are valid narrative supports but do not count toward semantic coverage. Scene frame share weights planned eligible scenes by duration, not actual motion seconds. A matching mechanism label and nonempty rationale are necessary but not sufficient; identical camera keyframes and single-time reveals are not counted. Repeated layout is a review signal, not an arbitrary prohibition. Decorative progress bars never qualify on their own. Verify renderer inputs, source assets and audio separately with existing scripts. After rendering, inspect actual start/mid/end and transitions, content and sound, technical checks, and preserve review-only ASR failures; plan PASS must never override them.
+
+Evidence: actual V4 repository fixture plus 16 mutated synthetic cases executed using identical pure assess/regress functions in connector JS; 17/17 expected outcomes. Node CLI, CI, cross-topic aesthetic and media integration are separate gates. No change to stable main. No external services installed. R1 audio artifact obtained but ASR model unavailable in current sandbox; no revised CER claimed.
