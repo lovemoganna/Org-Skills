@@ -1,0 +1,37 @@
+{
+  "engine": "1.4.3",
+  "sql_sha256": "c7342d81d43fde065546ca53b18b75acab6d97fba569d31545aa8a637b76649a",
+  "fixture": "synthetic CNY only; not customer data",
+  "rows": [
+    {
+      "uid": "A01",
+      "currency": "CNY",
+      "balance": "499.99",
+      "balance_band": "LOW"
+    },
+    {
+      "uid": "A02",
+      "currency": "CNY",
+      "balance": "500.00",
+      "balance_band": "MID"
+    },
+    {
+      "uid": "A03",
+      "currency": "CNY",
+      "balance": "1999.99",
+      "balance_band": "MID"
+    },
+    {
+      "uid": "A04",
+      "currency": "CNY",
+      "balance": "2000.00",
+      "balance_band": "HIGH"
+    },
+    {
+      "uid": "A05",
+      "currency": "CNY",
+      "balance": null,
+      "balance_band": "UNKNOWN"
+    }
+  ]
+}

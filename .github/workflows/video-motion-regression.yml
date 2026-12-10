@@ -46,3 +46,5 @@ jobs:
           node-version: '22'
       - name: Delivery promise and visual direction plan regression
         run: node skills/video-production-loop/tests/test_delivery_gate.mjs
+      - name: Cross-domain case trace regression
+        run: node skills/video-production-loop/studies/cross-domain-r6/v2/test-case-trace.js
