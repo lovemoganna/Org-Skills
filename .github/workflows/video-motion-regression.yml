@@ -56,3 +56,7 @@ jobs:
         run: |
           python skills/video-production-loop/tests/test_direction_gate.py
           python -O skills/video-production-loop/tests/test_direction_gate.py
+      - name: CFR footage layer regression
+        run: |
+          python skills/video-production-loop/studies/footage-r10/test_footage.py
+          python -O skills/video-production-loop/studies/footage-r10/test_footage.py

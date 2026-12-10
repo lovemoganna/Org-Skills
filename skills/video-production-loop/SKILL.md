@@ -21,6 +21,7 @@ description: 制作或批量生产知识解说、概念解释和信息图视频�
 - 视觉叙事方案不明确或用户反馈画面单调：读 [视觉导演候选参考](references/visual-direction.md)。用同源短样片比较实质不同的构图、运动与语义，选择最能解释内容的方向；不要仅更换配色，也不强制每次生成多个版本。该参考不替代交付契约、实际媒体或独立审美验收。
 - 需要高动态网页表现、真实三维或新增渲染引擎时：读 [渲染引擎实测与准入](references/render-engine-study.md)。先验证当前宿主、确定性帧时钟、真实渲染和交付约束；远程框架冒烟通过不等于当前环境可用或生产验收。保留原有生产路径，按真实镜头需求选择技术，不自动安装或降级。
 - 新建候选离线完整视频：先读 [交付契约与分镜门禁](references/delivery-gate.md)，在实际渲染前执行 `node scripts/delivery_gate.mjs promise.json spec.json direction.json`。契约缺失、降级或门禁异常时阻止该候选生产路径；`review_required` 仅允许尝试渲染，不代表交付通过。原有 Remotion/预览接口不变，继续独立核验媒体、字幕与视听质量。
+- 真实短视频素材、产品录屏或视频图层：读 [可寻址素材工程](references/footage-r10.md)，核对来源和真实帧规格，按明确区间、裁剪与有理数速率合成；R10 仅验证短 CFR 素材，禁止把未支持的 VFR 或音频变速冒充已验证。跨镜头依赖须完整声明。
 - 批量生产、恢复任务：读 [批量与状态](references/batch.md)，使用 `assets/batch-plan.json` 和 `assets/run-record.json`。
 - 已具备可信帧寻址适配器且长片受宿主时限限制：读 [分段生产运行器](references/render-runner.md)，使用独立修订和可信计划摘要逐段执行，核验片段后继续；技术验证不代替音频、语义及审美验收。
 - 验收或用户指出问题：读 [质量与反馈](references/quality-loop.md)。短改动只读相关条目，避免重新设计全片。
