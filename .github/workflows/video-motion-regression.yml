@@ -24,7 +24,11 @@ jobs:
         run: |
           python -m pip install Pillow==12.3.0
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || ! fc-list :lang=zh | grep -q 'Noto Sans CJK'; then
-            timeout 90s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 update -qq
+            # Retry one transient package-index failure; keep both attempts bounded.
+            if ! timeout 120s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o APT::Update::Error-Mode=any update; then
+              echo "::warning::Package index update failed; retrying once."
+              timeout 120s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o APT::Update::Error-Mode=any update
+            fi
             timeout 240s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 install -y --no-install-recommends ffmpeg fonts-noto-cjk fontconfig
           fi
           font="$(fc-match -f '%{file}' 'Noto Sans CJK SC')"
