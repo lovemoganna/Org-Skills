@@ -30,3 +30,6 @@ Two real render passes, three clips each, complete decode succeeded. Initial dec
 - geometry 81d6bc5bd8c66f73d9bf2da146eb23b3ea0589a7d66407b47e64a4005606b569
 
 Result: distinct composition and motion, not just color variants. Topology is the preferred candidate for this particular mechanism because it retains explicit task and routing relations; editorial is suitable for evidence/argument; geometry is more abstract and has weaker standalone explanatory detail. This is author review of sampled frames, not independent audience preference, full continuous visual review or human listening. Motion is still simple, no 3D or cinematic claim. No new production 1080p/57s render, no cross-topic validation. R3 evidence supports direction differentiation only; aesthetics and ASR remain release blockers. Do not merge.
+
+## R9 continuous world study
+For motion-led promos or recurring slide-like feedback, use [motion direction and structural review](motion-direction-r9.md). Preserve semantic direction rules and the V5 gate; the new gate is a distinct scoped review, not a replacement or proof of artistic quality.

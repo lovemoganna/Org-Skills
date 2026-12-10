@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "kind": "promo",
+  "mode": "motion_led",
+  "frames": 480,
+  "min_substantive_share": 0.7
+}

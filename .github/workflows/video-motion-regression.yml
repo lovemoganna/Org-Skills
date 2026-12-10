@@ -52,3 +52,7 @@ jobs:
         run: python skills/video-production-loop/tests/test_verify_segments.py
       - name: Recoverable render runner fault injection
         run: python skills/video-production-loop/tests/test_render_runner.py
+      - name: Motion direction contract regression
+        run: |
+          python skills/video-production-loop/tests/test_direction_gate.py
+          python -O skills/video-production-loop/tests/test_direction_gate.py
