@@ -17,6 +17,7 @@ description: 制作或批量生产知识解说、概念解释和信息图视频�
 - 新建视频：先读 [制作与音频](references/production.md)；使用现有工程，或用 `scripts/bootstrap.py` 复制附带的 Remotion 起点。
 - 复用本次认可风格：读 [已验证案例与预设](references/accepted-profile.md)。这是起点，不是固定画幅、题材、声音或时长限制。
 - 内容表达单调或需要新镜头时：读 [动态模板候选库](references/motion-template-library.md)。按信息关系选择场景和主题，先真实预览，保留原生产起点及原配音；候选离线预览不是高清生产替代品。默认中文旁白使用云希（用户另行指定优先），语速按任务决定。
+- 视觉叙事方案不明确或用户反馈画面单调：读 [视觉导演候选参考](references/visual-direction.md)。用同源短样片比较实质不同的构图、运动与语义，选择最能解释内容的方向；不要仅更换配色，也不强制每次生成多个版本。该参考不替代交付契约、实际媒体或独立审美验收。
 - 新建候选离线完整视频：先读 [交付契约与分镜门禁](references/delivery-gate.md)，在实际渲染前执行 `node scripts/delivery_gate.mjs promise.json spec.json direction.json`。契约缺失、降级或门禁异常时阻止该候选生产路径；`review_required` 仅允许尝试渲染，不代表交付通过。原有 Remotion/预览接口不变，继续独立核验媒体、字幕与视听质量。
 - 批量生产、恢复任务：读 [批量与状态](references/batch.md)，使用 `assets/batch-plan.json` 和 `assets/run-record.json`。
 - 验收或用户指出问题：读 [质量与反馈](references/quality-loop.md)。短改动只读相关条目，避免重新设计全片。
