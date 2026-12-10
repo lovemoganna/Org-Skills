@@ -48,3 +48,5 @@ jobs:
         run: node skills/video-production-loop/tests/test_delivery_gate.mjs
       - name: Cross-domain case trace regression
         run: node skills/video-production-loop/studies/cross-domain-r6/v2/test-case-trace.js
+      - name: Segment integrity regression
+        run: python skills/video-production-loop/tests/test_verify_segments.py
