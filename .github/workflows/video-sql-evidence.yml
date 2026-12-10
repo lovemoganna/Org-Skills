@@ -1,0 +1,50 @@
+name: Cross-domain SQL evidence (candidate only)
+on:
+  push:
+    branches: [fix/video-motion-template-library-20261208]
+    paths: ['.github/workflows/video-sql-evidence.yml']
+permissions:
+  contents: read
+jobs:
+  query:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --disable-pip-version-check --retries 1 duckdb==1.4.3
+      - name: Execute actual DuckDB fixture and verify boundaries
+        run: |
+          mkdir -p evidence
+          cat > evidence/query.sql <<'SQL'
+          WITH Account(uid, currency, balance) AS (
+            VALUES ('A01','CNY',499.99::DECIMAL(10,2)),
+                   ('A02','CNY',500.00::DECIMAL(10,2)),
+                   ('A03','CNY',1999.99::DECIMAL(10,2)),
+                   ('A04','CNY',2000.00::DECIMAL(10,2)),
+                   ('A05','CNY',NULL::DECIMAL(10,2))
+          )
+          SELECT uid, currency, balance,
+                 CASE WHEN balance IS NULL THEN 'UNKNOWN'
+                      WHEN balance < 500 THEN 'LOW'
+                      WHEN balance < 2000 THEN 'MID'
+                      ELSE 'HIGH'
+                 END AS balance_band
+          FROM Account ORDER BY uid;
+          SQL
+          python - <<'PY'
+          import duckdb,json,hashlib
+          from pathlib import Path
+          p=Path('evidence/query.sql'); raw=p.read_bytes()
+          rows=duckdb.connect().execute(raw.decode()).fetchall()
+          assert [r[3] for r in rows]==['LOW','MID','MID','HIGH','UNKNOWN']
+          report={'engine':duckdb.__version__,'sql_sha256':hashlib.sha256(raw).hexdigest(),'fixture':'synthetic CNY only; not customer data','rows':[{'uid':a,'currency':b,'balance':str(c) if c is not None else None,'balance_band':d} for a,b,c,d in rows]}
+          Path('evidence/result.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-domain-sql-result
+          path: evidence/
+          retention-days: 3
