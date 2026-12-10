@@ -40,3 +40,6 @@ batch/
 
 ### 长片分段恢复（候选）
 先估算帧捕获耗时与单次宿主执行上限；超限时使用可验证的有限帧段、独立修订目录和连续的半开区间 [start,end)。每个已完成段写入源、配置、帧范围、文件哈希、退出状态；单段失败只补未完成帧，已成功段不重复捕获。拼接前运行 `python scripts/verify_segments.py manifest.json --root <revision> --source-sha256 <trusted> --config-sha256 <trusted> --profile <trusted-profile.json>`，可信规格及源/配置哈希必须来自独立锁定的任务约定而非候选清单自身。逐段解码、检查连续区间和零基帧时间戳，拼接后再检查全片帧数、时间戳、音画与抽帧。中断后回收前缀仅在实际文件可解码、来源与边界有独立证据时允许；不得把部分文件标记为成功。此验证器不实现原子 checkpoint 写入或自动调度。参见 [R7 实测](render-engine-study.md)。
+
+### R8 持久化分段运行器（候选）
+支持确定性帧寻址、可信 Python 适配器、POSIX 单宿主文件锁及无旁白画面段的项目，优先使用 [运行器说明](render-runner.md) 中的 `scripts/render_runner.py`。每段真实解码校验后原子提交，续跑只补缺失段，修改输入时创建新修订并按完整依赖键复用已验证片段。损坏片段、可信计划不符、锁冲突应失败关闭，不把 partial 或 technical_verified 当作最终交付。其他渲染路径保持不变。

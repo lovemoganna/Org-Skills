@@ -21,6 +21,7 @@ description: 制作或批量生产知识解说、概念解释和信息图视频�
 - 需要高动态网页表现、真实三维或新增渲染引擎时：读 [渲染引擎实测与准入](references/render-engine-study.md)。先验证当前宿主、确定性帧时钟、真实渲染和交付约束；远程框架冒烟通过不等于当前环境可用或生产验收。保留原有生产路径，按真实镜头需求选择技术，不自动安装或降级。
 - 新建候选离线完整视频：先读 [交付契约与分镜门禁](references/delivery-gate.md)，在实际渲染前执行 `node scripts/delivery_gate.mjs promise.json spec.json direction.json`。契约缺失、降级或门禁异常时阻止该候选生产路径；`review_required` 仅允许尝试渲染，不代表交付通过。原有 Remotion/预览接口不变，继续独立核验媒体、字幕与视听质量。
 - 批量生产、恢复任务：读 [批量与状态](references/batch.md)，使用 `assets/batch-plan.json` 和 `assets/run-record.json`。
+- 已具备可信帧寻址适配器且长片受宿主时限限制：读 [分段生产运行器](references/render-runner.md)，使用独立修订和可信计划摘要逐段执行，核验片段后继续；技术验证不代替音频、语义及审美验收。
 - 验收或用户指出问题：读 [质量与反馈](references/quality-loop.md)。短改动只读相关条目，避免重新设计全片。
 
 其他高级智能体可直接读取本文件及相对路径资源，不依赖 Codex 专有工具、绝对路径或某个账户。工具调用适配运行环境；文本请求不能替代实际工具执行。Skill 内脚本是辅助工具，不是自动导演。
