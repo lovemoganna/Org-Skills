@@ -16,3 +16,6 @@ R8 evidence: see render-engine-study.md and conversation evidence bundle. Produc
 
 ## Shot-level dependency example (R10)
 Use segment-local shot config for a self-contained clip; global inputs still include shared footage and code. Verify dependency closure for transitions/camera across segments. Actual R10 refactor and 2/3 reuse test: [footage study](footage-r10.md).
+
+## Overlapping shot dependencies (R11)
+Transitions depend on every intersecting shot. The bounded two-shot adapter rejects omitted overlap inputs and demonstrates actual reuse of the unaffected B-only segment. See [R11](composition-r11.md).

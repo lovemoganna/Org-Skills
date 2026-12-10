@@ -1,8 +1,5 @@
 name: Documentary source acquisition (candidate only)
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-    paths: ['.github/workflows/video-documentary-source.yml']
   workflow_dispatch:
 permissions:
   contents: read

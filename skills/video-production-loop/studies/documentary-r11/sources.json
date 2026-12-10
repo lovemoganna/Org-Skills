@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "a": {
+      "path": "a.mp4",
+      "sha256": "ee5a01348badf27166c90b13437e445570810eff369491305275475969b7c061",
+      "width": 960,
+      "height": 540,
+      "fps": 12,
+      "frames": 72
+    },
+    "b": {
+      "path": "b.mp4",
+      "sha256": "d1bdd8e111e9e1ad7cbc99fda07fdb8f978d6da824402931e9866ad964780425",
+      "width": 960,
+      "height": 540,
+      "fps": 12,
+      "frames": 72
+    }
+  },
+  "credit": "NASA Johnson  /  ISS CREW EARTH OBSERVATIONS · 2016",
+  "titles": [
+    "从轨道观察地球",
+    "档案镜头切换",
+    "地球影像｜国际空间站"
+  ]
+}

@@ -60,3 +60,7 @@ jobs:
         run: |
           python skills/video-production-loop/studies/footage-r10/test_footage.py
           python -O skills/video-production-loop/studies/footage-r10/test_footage.py
+      - name: Two-source documentary composition regression
+        run: |
+          python skills/video-production-loop/studies/documentary-r11/test_composition.py
+          python -O skills/video-production-loop/studies/documentary-r11/test_composition.py
