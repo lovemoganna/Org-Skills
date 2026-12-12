@@ -10,7 +10,18 @@ export function validateShotPlan(plan,spec){
  if(!int(totalFrames)||totalFrames<1)fail("totalFrames","expected positive integer");
  if(!["narration","bgm-only","silent"].includes(audioMode))fail("audioMode","unsupported mode");
  if(audioMode==="narration"&&(!str(plan.audioRef)||!str(plan.alignmentRef)))fail("audio","narration requires audioRef and alignmentRef");
- if(spec){if(spec.fps!==fps)fail("spec","fps mismatch");if(!Array.isArray(spec.scenes)||spec.scenes.some(s=>!Number.isFinite(s?.seconds))||spec.scenes.reduce((n,s)=>n+Math.round(s.seconds*spec.fps),0)!==totalFrames)fail("spec","duration mismatch");}
+ if(spec!==undefined){
+  if(!spec||typeof spec!=="object"||Array.isArray(spec))fail("spec","expected object");
+  else{
+   if(spec.fps!==fps)fail("spec","fps mismatch");
+   if(!Array.isArray(spec.scenes)||!spec.scenes.length)fail("spec","expected nonempty scenes");
+   else{
+    const counts=spec.scenes.map(s=>Number.isFinite(s?.seconds)&&s.seconds>0?Math.round(s.seconds*spec.fps):NaN);
+    if(counts.some(n=>!int(n)||n<1))fail("spec","each scene must have a positive safe integer frame count");
+    else if(counts.reduce((n,c)=>n+c,0)!==totalFrames)fail("spec","duration mismatch");
+   }
+  }
+ }
  if(!Array.isArray(beats)||!beats.length)fail("beats","expected nonempty array");
  if(!Array.isArray(shots)||!shots.length)fail("shots","expected nonempty array");
  const byId=new Map();

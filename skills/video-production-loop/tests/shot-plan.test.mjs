@@ -11,3 +11,13 @@ function cases(fixture){
 for(const c of cases(fixture))test(c.name,()=>assert.equal(validateShotPlan(c.plan).ok,c.expected));
 test('spec mismatch',()=>assert.equal(validateShotPlan(fixture,{fps:24,scenes:[{seconds:4}]}).ok,false));
 test('preview anchors',()=>assert.deepEqual(validateShotPlan(fixture).previewFrames,[0,12,29,59,60,72,89,119]));
+
+test("valid scene spec",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[{"seconds":2},{"seconds":2}]}).ok,true));
+test("negative scene duration",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[{"seconds":-1},{"seconds":5}]}).ok,false));
+test("zero duration scene",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[{"seconds":0},{"seconds":4}]}).ok,false));
+test("explicit null spec",()=>assert.equal(validateShotPlan(fixture,null).ok,false));
+test("explicit false spec",()=>assert.equal(validateShotPlan(fixture,false).ok,false));
+test("subframe scene",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[{"seconds":0.001},{"seconds":4}]}).ok,false));
+test("explicit zero spec",()=>assert.equal(validateShotPlan(fixture,0).ok,false));
+test("missing scene",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[]}).ok,false));
+test("string seconds",()=>assert.equal(validateShotPlan(fixture,{"fps":30,"scenes":[{"seconds":"4"}]}).ok,false));
