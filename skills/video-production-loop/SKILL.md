@@ -11,8 +11,12 @@ description: 制作或批量生产知识解说、概念解释和信息图视频�
 
 ## 路由与最小上下文
 
+- 快捷调用：“把当前讨论制作成视频，使用附件音乐，不要口播”。将当前有效内容作为脚本来源，缺省横屏 1080p、按内容定时长；只追问不可替代输入。明确 audioMode：narration、bgm-only 或 silent。bgm-only 跳过 TTS，字幕承担全部解释；silent 禁止音轨。未指定声音模式时沿用原制作决策，不将单次偏好永久化。
+- 已有视频仅换音乐且明确无口播：使用 `scripts/mux_bgm.py <视频> <本地音乐> <新MP4>`，保留原画面编码；不要重新渲染。指定音源未获取时不得用其他音乐冒充。
+- 宿主降级：先检测本机工具和网络。Remotion 不可用时，有 FFmpeg 则按 [离线渲染与音轨替换](references/local-video.md) 走本地画面路径；不强制安装 Scrapling、Node 或联网服务。降级不等于达成复杂动画要求。
 - 新建视频：先读 [制作与音频](references/production.md)；使用现有工程，或用 `scripts/bootstrap.py` 复制附带的 Remotion 起点。
 - 复用本次认可风格：读 [已验证案例与预设](references/accepted-profile.md)。这是起点，不是固定画幅、题材、声音或时长限制。
+- 自动选 BGM：用户未指定音源且音频模式非 silent 时，读取仓库公共 [BGM 索引与使用规范](../../assets/bgm/README.md) 和 [catalog.json](../../assets/bgm/catalog.json)；按主题、情绪、叙事段落和旁白兼容性筛选。优先用已验证本地文件，否则按官方 URL 获取并核对 SHA-256、解码及授权；不可访问则如实报告。按实际响度设置混音起点并验证成片，保留署名、来源、曲目 ID、使用片段及混音记录；听审未完成不得冒充听审通过。禁止将 hold 状态音源公开镜像，禁止将索引冒充已上传的 Release。
 - 批量生产、恢复任务：读 [批量与状态](references/batch.md)，使用 `assets/batch-plan.json` 和 `assets/run-record.json`。
 - 验收或用户指出问题：读 [质量与反馈](references/quality-loop.md)。短改动只读相关条目，避免重新设计全片。
 
