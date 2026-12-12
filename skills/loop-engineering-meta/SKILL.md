@@ -190,6 +190,10 @@ Reject or repair false premises before execution.
 - 对高质量原稿，**无实质增量时保留原状**是合格的维护决策。修复前后须比较实际收益与维护成本；不为了产出差异强行修改。
 - 可用 `scripts/evaluate_case.py` 汇总范围/结构/内容的证据状态与中文裁决。该脚本**只检验判定契约**，不会自动判定事实真假；领域内容仍须来源核验、实际运行或独立评审。
 
+### 5.2c 历史回测与重复故障约束（按需）
+
+当任务明确要求复盘真实历史、识别反复缺陷或将经验固化为程序级门禁时，读取 [历史回测与故障约束](references/history-and-invariants.md)。复用现有配对试验、独立验收及最小修复，不另设强制阶段；辅助脚本仅检查记录，不认证结果。
+
 ### 5.3 BASELINE
 
 Run or inspect the current method before improving it when a baseline exists.
