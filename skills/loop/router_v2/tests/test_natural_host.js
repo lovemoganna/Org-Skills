@@ -90,3 +90,73 @@ test("re-verifies the sink on completion and restart without repeating the tool"
   assert.equal((await runner.run("read repository",{state:first.state})).status,"NOT_VERIFIED");
   assert.equal(reads,1);
 });
+
+test("explicit reference receipts preserve the selected rule across model interruption", async () => {
+  const {readFileSync} = require("node:fs");
+  const {join} = require("node:path");
+  const {createHash} = require("node:crypto");
+  const original = readFileSync(join(__dirname,"../../stages/s3-orchestrate.md"),"utf8");
+  const instructions = readFileSync(join(__dirname,"../../SKILL.md"),"utf8");
+  const marker = "以下满足 ≥2 项才为";
+  assert.ok(original.includes(marker));
+  const pin = {name:"loop",path:"skills/loop/SKILL.md",
+    source_sha256:createHash("sha256").update(instructions).digest("hex")};
+  // Simulated immutable provider revision and mutable working copy, not a live GitHub write.
+  const ref = "fixture-frozen-revision";
+  const path = "skills/loop/stages/s3-orchestrate.md";
+  const sourceBlob = createHash("sha256").update(original).digest("hex");
+  const args = {repository_full_name:"example/skills",path,ref};
+  for (const c of [
+    {signals:1,changed:1,interrupt:true,expected:"direct"},
+    {signals:1,changed:2,interrupt:false,expected:"direct"},
+    {signals:2,changed:3,interrupt:true,expected:"chain"}
+  ]) {
+    for (const explicit of [false,true]) {
+      let saved, reads=0, live=original;
+      const task = "route " + c.signals + " signals";
+      const decide = text => {
+        const match = text.match(/以下满足 ≥(\d) 项才为/);
+        assert.ok(match);
+        return c.signals >= Number(match[1]) ? "chain" : "direct";
+      };
+      const build = interrupt => naturalHost(legionHost({
+        mcp__GitHub__fetch_file:async request => {
+          reads++;
+          assert.deepEqual(request,args);
+          return {result:{content:original,sha:sourceBlob}};
+        }
+      },{checkpoint:async state => {saved=state;}}),{
+        catalog:[pin],
+        select:async () => ({actions:[
+          ...(explicit?[{id:"reference",kind:"tool",target:"github.fetch_file",args}]:[]),
+          {id:"analysis",kind:"skill",target:"loop",depends_on:explicit?["reference"]:[]}
+        ],acceptance:[{id:"decision",evidence_from:["analysis"]}]}),
+        readSkill:async () => instructions,
+        analyze:async ({inputs}) => {
+          if (interrupt) throw Error("injected interruption");
+          const text = explicit?inputs.reference.raw.result.content:live;
+          return {output:decide(text),source:"deterministic fixture worker"};
+        },
+        verify:async ({state}) => ({checks:[{id:"decision",
+          passed:state.results.analysis.model_output===c.expected,
+          evidence:{expected:c.expected,sourceBlob}}]})
+      });
+      let result;
+      if (c.interrupt) {
+        await assert.rejects(build(true).run(task),/injected interruption/);
+        assert.equal(saved.status,"AWAITING_MODEL");
+        live=original.replace(marker,"以下满足 ≥"+c.changed+" 项才为");
+        assert.notEqual(live,original);
+        result=await build(false).run(task,{state:JSON.parse(JSON.stringify(saved))});
+      } else {
+        result=await build(false).run(task);
+      }
+      assert.equal(result.status,explicit||!c.interrupt?"VERIFIED":"NOT_VERIFIED");
+      assert.equal(reads,explicit?1:0);
+      if (explicit) {
+        assert.equal(result.state.results.analysis.model_output,c.expected);
+        assert.equal(result.state.results.reference.raw.result.sha,sourceBlob);
+      }
+    }
+  }
+});
