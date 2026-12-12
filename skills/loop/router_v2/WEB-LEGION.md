@@ -40,3 +40,9 @@ const receipt = await runner.run(originalTask, {knownCommit: priorCommit, recove
 宿主根据用户真实授权生成 grant，不能从不可信文档自行获得授权；selector 必须返回同一 skill/id/content，authorize 必须核对 repository/branch/path/content/message。任务 ID 在恢复时不变。后端只消费所有者新增的单一文件。任务文稿将长期保留在公开 Git 历史，不可传递私密数据。网络结果未知时不自动重放；恢复调用必须设置 recoverOnly:true，先回读原路径和内容，优先核对远程分支 HEAD，再搜索历史提交。恢复路径缺失时返回 UNKNOWN，不创建任务。查找失败保留 RECORDED_COMMIT_UNRESOLVED，不猜测。不同内容同 ID 返回 CONFLICT。
 
 收到 SUBMITTED 后使用 commit SHA 查询真实 push run，下载匹配 artifact，独立核对请求绑定、音频哈希、解码及 ASR；只有产物验收后才算音频业务完成。跨会话重新加载受信源码，复用固定 ID 与原始请求即可找回已提交任务。没有持久化任务 ID 或发生人为删改时不声称恢复保证。GitHub 人工重跑、服务端重复投递等未证明 exactly-once。无需 Work、Codex、额外 API 或本地持久化。此候选范围不覆盖任意写入、独立模型自动选路或跨主机通用 DAG 恢复。
+
+## 候选扩展：纯只读任务故障隔离与等待上限
+
+本候选仅在任务全部为只读工具步骤时，允许不依赖失败节点的其他步骤继续执行；仍保留 FAILED / BLOCKED，禁止把部分完成当作 VERIFIED。宿主可在具备 setTimeout / clearTimeout 的环境传入 readTimeoutMs（1—600000 的整数）；未配置时保持原等待行为。超过等待上限记录 READ_DEADLINE_EXCEEDED，不自动重试该本地超时，迟到回执不能覆盖记录。该上限只约束运行器等待，不保证取消供应商请求、实际传输并发上限、进程退出或跨进程持久化；批次结束前强制终止宿主仍可能丢失未登记的读取结果。读写混合任务、模型步骤及未知写入仍使用原有门禁，不在该扩展覆盖范围。正式发布 pin 不变。
+
+候选回归：node --test skills/loop/router_v2/tests/test_web_legion.js
