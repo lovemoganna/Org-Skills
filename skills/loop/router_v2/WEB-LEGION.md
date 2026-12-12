@@ -21,3 +21,22 @@
 最终结果以顶层 `outcome.status` 和 `outcome.verification` 为准。底层的 `outcome.summary.status` 记录独立验收前的执行阶段，即使最终通过也会保留 `COMPLETED_UNVERIFIED`。
 
 此入口在当前调用中保留状态，作用范围限于只读操作。Windows/WSL 安装包见 [V3.0.0 发布页](https://github.com/lovemoganna/Org-Skills/releases/tag/legion-v3.0.0)，Work 宿主见 [Work 启动说明](WORK-LEGION.md)。
+
+
+## 候选扩展：网页端可恢复任务提交
+
+上述正式只读发布及其 pin 不变。另有候选 `webTaskLegion`，适用于仅一次 create-only、公开且经授权的任务文件；不是通用写入执行器。使用受信候选提交固定源码、校验 Git blob，加载 `webTaskLegion`。宿主先读取对应 Skill，明确选择路由，绑定精确 grant：
+
+```js
+const runner = webTaskLegion({tools, grant: {
+  repository_full_name: 'lovemoganna/Edge-TTS-Studio',
+  branch: 'main', prefix: 'requests/',
+  id: stableTaskId, skill: 'voiceover-engineering',
+  content: exactRequestJson, publicApproved: true
+}, select: trustedSelector, authorize: trustedExactAuthorizer});
+const receipt = await runner.run(originalTask, {knownCommit: priorCommit, recoverOnly: isRecovery});
+```
+
+宿主根据用户真实授权生成 grant，不能从不可信文档自行获得授权；selector 必须返回同一 skill/id/content，authorize 必须核对 repository/branch/path/content/message。任务 ID 在恢复时不变。后端只消费所有者新增的单一文件。任务文稿将长期保留在公开 Git 历史，不可传递私密数据。网络结果未知时不自动重放；恢复调用必须设置 recoverOnly:true，先回读原路径和内容，优先核对远程分支 HEAD，再搜索历史提交。恢复路径缺失时返回 UNKNOWN，不创建任务。查找失败保留 RECORDED_COMMIT_UNRESOLVED，不猜测。不同内容同 ID 返回 CONFLICT。
+
+收到 SUBMITTED 后使用 commit SHA 查询真实 push run，下载匹配 artifact，独立核对请求绑定、音频哈希、解码及 ASR；只有产物验收后才算音频业务完成。跨会话重新加载受信源码，复用固定 ID 与原始请求即可找回已提交任务。没有持久化任务 ID 或发生人为删改时不声称恢复保证。GitHub 人工重跑、服务端重复投递等未证明 exactly-once。无需 Work、Codex、额外 API 或本地持久化。此候选范围不覆盖任意写入、独立模型自动选路或跨主机通用 DAG 恢复。
