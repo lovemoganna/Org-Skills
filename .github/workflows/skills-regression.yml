@@ -64,3 +64,6 @@ jobs:
         run: |
           set -euo pipefail
           python skills/sql-business-thinking/tests/check_native_contract.py
+
+      - name: Run web Legion read and scoped task regressions
+        run: node --test skills/loop/router_v2/tests/test_web_legion.js

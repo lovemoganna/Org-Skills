@@ -1,0 +1,36 @@
+"use strict";
+const {history,transition,prGate}=require("../scripts/quality_contracts.js");
+function runTests(){
+ let count=0;const ok=(v,n)=>{if(!v)throw Error(n);count++};const rejects=(f,n)=>{let failed=false;try{f()}catch(e){failed=true}ok(failed,n)};
+ const rec=(id,task,kind="observed",outcome="FAIL")=>({run_id:id,task_id:task,kind,outcome,skill_ref:"sha:example",source_ref:"fixture:"+id,mechanism:"false-completion",failure_evidence:"fixture:missing-artifact"});
+ ok(history([rec("1","a")]).candidates[0].status==="SINGLE_CASE","single incident");
+ ok(history([rec("1","a"),rec("2","a")]).candidates[0].status==="SINGLE_CASE","same task retry");
+ ok(history([rec("1","a"),rec("2","b")]).candidates[0].status==="REVIEW_CANDIDATE","cross-task recurrence");
+ ok(history([rec("1","a"),rec("2","b","synthetic")]).candidates[0].distinct_tasks===1,"synthetic excluded");
+ ok(history([rec("1","a","observed","PASS")]).candidates.length===0,"passing case excluded");
+ ok(history([{...rec("1","a"),failure_evidence:""}]).candidates.length===0,"missing evidence");
+ rejects(()=>history([rec("1","a"),rec("1","b")]),"duplicate run");
+ rejects(()=>history([{}]),"malformed run");
+ const spec={states:["NEW","RUN","DONE"],initial:"NEW",edges:[{from:"NEW",to:"RUN",action:"start",requires_evidence:false,requires_operation:false},{from:"RUN",to:"DONE",action:"verify",requires_evidence:true,requires_operation:true}]};
+ const start={id:"1",entity:"a",from:"NEW",to:"RUN",action:"start"},done={id:"2",entity:"a",from:"RUN",to:"DONE",action:"verify",evidence_ref:"fixture:proof",operation_id:"write-1"};
+ ok(transition(spec,[start,done]).passed,"valid path");
+ ok(!transition(spec,[]).passed&&transition(spec,[]).violations[0].reason==="missing_trace","empty trace must not pass");
+ ok(transition(spec,[done]).violations[0].reason==="wrong_previous_state","skip start");
+ ok(transition(spec,[start,{...done,evidence_ref:""}]).violations[0].reason==="missing_evidence","no evidence");
+ ok(transition(spec,[start,{...done,operation_id:""}]).violations[0].reason==="missing_or_duplicate_operation","no operation");
+ ok(transition(spec,[start,done,done]).violations[0].reason==="duplicate_event","replayed event");
+ ok(transition(spec,[start,done,{...start,id:"3",entity:"b"},{...done,id:"4",entity:"b"}]).violations[0].reason==="missing_or_duplicate_operation","duplicate write across entities");
+ ok(transition(spec,[{...start,to:"DONE"}]).violations[0].reason==="illegal_transition","unknown edge");
+ rejects(()=>transition({...spec,edges:[...spec.edges,spec.edges[0]]},[]),"duplicate edge");
+ const expected={head_sha:"ea7fc6c1f459aa6817b1ab54dba4b29575d3c4eb",base_sha:"b5fe9ab6f2a1f56fa7569811fe2cfd6375e42b5a",gate_id:"fixture",required_checks:["regression","readback"]};
+ const receipt={...expected,evidence_ref:"fixture:run",checks:expected.required_checks.map(id=>({id,status:"PASS",evidence_ref:"fixture:"+id}))};
+ ok(prGate(expected,receipt),"complete current receipt");
+ ok(!prGate(expected,{...receipt,head_sha:"2544a61ebf0000efadb4a13ba288e74d9fdcfb05"}),"stale historical PR 136 head");
+ ok(!prGate(expected,{...receipt,base_sha:"other"}),"stale base");
+ ok(!prGate(expected,{...receipt,checks:receipt.checks.slice(0,1)}),"missing check");
+ ok(!prGate(expected,{...receipt,checks:[...receipt.checks,receipt.checks[0]]}),"duplicate check");
+ ok(!prGate(expected,{...receipt,checks:[{...receipt.checks[0],status:"BLOCKED"},receipt.checks[1]]}),"blocked check");
+ ok(!prGate(expected,{...receipt,evidence_ref:""}),"missing run evidence");
+ return count;
+}
+console.log(JSON.stringify({passed:runTests(),scope:"synthetic contract checks; PR SHA fixture from #136; not live Agent evaluation"}));

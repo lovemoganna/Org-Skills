@@ -77,6 +77,11 @@ function naturalHost(legion, bindings) {
     let state = options.state;
     if (state) {
       if (state.natural_entry !== 1 || state.plan.goal !== task) throw Error("task does not match checkpoint");
+      // A resumed run must not lose the durable checkpoint required for pending writes.
+      const writes = new Set(legion.capabilities().filter(tool => tool.effect === "write").map(tool => tool.id));
+      if (!legion.hasCheckpoint() && state.plan.steps.some(step =>
+        step.kind === "tool" && writes.has(step.target) && state.results[step.id]?.status !== "SUCCESS"))
+        throw Error("pending writes require a durable host checkpoint on resume");
     } else {
       const selection = await bindings.select({task, skills: [...catalog.values()], tools: available});
       if (selection?.blocked) return {status:"BLOCKED", reason: String(selection.blocked)};
