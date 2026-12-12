@@ -28,6 +28,7 @@
 | 读取公开 X/Twitter 帖文并核验正文 | `x-link-reader` | skills/x-link-reader/SKILL.md |
 | 从突发经营事件或业务目标提炼值得决策的分析任务 | `business-owner` | skills/business-owner/SKILL.md |
 | 面对陌生数据集，从业务问题推导数据逻辑与 SQL | `sql-business-thinking` | skills/sql-business-thinking/ |
+| 根据业务语义和编程上下文推荐字段名称，按需发现可验证的候选指标 | `semantic-naming-metrics-loop` | skills/semantic-naming-metrics-loop/SKILL.md |
 | 将模糊要求炼成分类、判定、操作、能力、质量等可执行标准，并完成 Loop 质检 | `standards-engineering-loop` | skills/standards-engineering-loop/SKILL.md |
 | 用历史 K 线盲测训练交易决策、模拟执行和复盘 | `trading-simulation-coach` | skills/trading-simulation-coach/SKILL.md |
 | 只读核验股票行情、财报、DCF、持仓集中度和研究证据 | `equity-research-auditor` | skills/equity-research-auditor/SKILL.md |
@@ -129,6 +130,7 @@
 | `business-reasoning` | 复现业务负责人 SQL 思维：从目的和结果表反推业务问题与候选 SQL | `skills/business-reasoning/SKILL.md` | Active; reasoning only |
 | `analysis-verifier` | 独立检验业务语义、SQL 和真实结果，反馈反例并驱动下一轮分析 | `skills/analysis-verifier/SKILL.md` | Active; verification only |
 | `sql-business-thinking` | 旧入口兼容路由（执行逻辑已一拆二） | `skills/sql-business-thinking/SKILL.md` | Compatibility only |
+| `semantic-naming-metrics-loop` | 跨语言语义命名与候选指标设计、反例验证和有界修正 | `skills/semantic-naming-metrics-loop/SKILL.md` | V0.1.0 candidate; deterministic checks passed; independent model eval pending |
 | `standards-engineering-loop` | 通用标准规范撰写与 Loop 自迭代优化 SOP V3；覆盖标准、测试、证据与版本闭环 | `skills/standards-engineering-loop/SKILL.md` | Eval pending |
 | `trading-simulation-coach` | K线盲测训练与模拟交易能力验证，风险优先并隔离未来信息 | `skills/trading-simulation-coach/SKILL.md` | 模拟器单局独立验收通过，批次验证待做 |
 | `equity-research-auditor` | 股票投资研究证据审计与估值、持仓风险分析；只读 | `skills/equity-research-auditor/SKILL.md` | 真实财报样本独立复算通过 |
