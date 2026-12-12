@@ -29,7 +29,7 @@ def main():
     action = sys.argv[1]
     root = Path("skills").resolve(strict=True)
     if action == "catalog":
-        return [dict(item, path="skills/" + item["path"]) for item in discover(root)
+        return [dict(item, path="skills/" + item["path"]) for item in discover(root, top_level_only=True)
                 if item["path"] == f'{item["name"]}/SKILL.md']
     if action == "skill":
         path = Path(sys.argv[2]).resolve(strict=True)
