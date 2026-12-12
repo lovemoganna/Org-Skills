@@ -27,29 +27,44 @@ def read_json(path):
 def task_fingerprint(t):
     return sha(json.dumps(t, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
 
-def discover(root):
+def discover(root, *, top_level_only=False):
     """Never execute SKILL.md. Metadata is evidence of existence, not tool binding."""
     root = root.resolve(strict=True)
     found = []
-    for f in sorted(root.rglob("SKILL.md")):
+    paths = root.glob("*/SKILL.md") if top_level_only else root.rglob("SKILL.md")
+    for f in sorted(paths):
+        if top_level_only and f.parent.is_symlink():
+            continue
         if f.is_symlink() or not f.resolve().is_relative_to(root):
             continue
-        raw = f.read_text(encoding="utf-8", errors="replace")
+        content = f.read_bytes()
+        raw = content.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
         if not raw.startswith("---\n") or "\n---" not in raw[4:]:
             continue
         header = raw.split("\n---", 1)[0][4:]
         meta = {}
         for key in ("name", "description"):
-            hit = re.search(rf"(?m)^{key}:\s*(.+)$", header)
+            hit = re.search(rf"(?m)^{key}:[ \t]*(.*)$", header)
             if hit:
                 v = hit.group(1).strip()
-                if len(v) > 1 and v[0] in "\"'" and v[-1] == v[0]:
+                if key == "description" and re.fullmatch(r"[>|][+-]?", v):
+                    # Catalog metadata is search text, not a general YAML parser.
+                    # Flatten indented block scalar lines without consuming other keys.
+                    parts = []
+                    for line in header[hit.end():].splitlines():
+                        if not line.strip():
+                            continue
+                        if not line.startswith((" ", "\t")):
+                            break
+                        parts.append(line.strip())
+                    v = " ".join(parts)
+                elif len(v) > 1 and v[0] in "\"'" and v[-1] == v[0]:
                     v = v[1:-1]
                 meta[key] = v
         if meta.get("name"):
             found.append({"name": meta["name"], "description": meta.get("description", ""),
                           "path": f.relative_to(root).as_posix(),
-                          "source_sha256": sha(f.read_bytes()),
+                          "source_sha256": sha(content),
                           "execution_binding": "UNREGISTERED"})
     return found
 
