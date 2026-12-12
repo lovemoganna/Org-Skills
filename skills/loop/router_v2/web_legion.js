@@ -1,5 +1,5 @@
 // Load these functions from byte-verified files at the same trusted Git revision.
-function webLegion({ legionHost, naturalHost }, { tools, approvedAdapters, select, verify, capabilityInfo }) {
+function webLegion({ legionHost, naturalHost }, { tools, approvedAdapters, select, verify, capabilityInfo, readTimeoutMs }) {
   if (typeof legionHost !== 'function' || typeof naturalHost !== 'function')
     throw Error('Trusted Legion core is required');
   if (typeof select !== 'function' || typeof verify !== 'function')
@@ -18,7 +18,7 @@ function webLegion({ legionHost, naturalHost }, { tools, approvedAdapters, selec
     }
   }
 
-  const engine = legionHost(Object.freeze(allowedTools), { approvedAdapters });
+  const engine = legionHost(Object.freeze(allowedTools), { approvedAdapters, readTimeoutMs });
   const selected = async request => {
     const plan = await select(request);
     if (Array.isArray(plan?.actions) && plan.actions.some(step =>

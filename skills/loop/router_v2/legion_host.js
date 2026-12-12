@@ -5,6 +5,9 @@
 function legionHost(tools, options = {}) {
   const MAX_STEPS = 12;
   const MAX_PARALLEL = 3;
+  const readTimeoutMs = options.readTimeoutMs;
+  if (readTimeoutMs !== undefined && (!Number.isSafeInteger(readTimeoutMs) || readTimeoutMs < 1 || readTimeoutMs > 600000 || typeof setTimeout !== "function" || typeof clearTimeout !== "function"))
+    throw Error("readTimeoutMs requires host timers and an integer from 1 to 600000");
   const BUILTIN_REGISTRY = {
     "github.get_repo": { names: ["mcp__GitHub__get_repo", "mcp__codex_apps__github_get_repo"], effect: "read", check: d => !!(d?.repository_full_name || d?.full_name) },
     "github.fetch_file": { names: ["mcp__GitHub__fetch_file", "mcp__codex_apps__github_fetch_file"], effect: "read", check: d => typeof d?.content === "string" },
@@ -112,6 +115,19 @@ function legionHost(tools, options = {}) {
       return receipt(step, "SUCCESS", { provider: name, raw });
     } catch (err) { return receipt(step, "FAILED", { error: String(err), provider: name, ...(Number.isInteger(err?.status) && {http_status:err.status}) }); }
   }
+  // A deadline bounds waiting, not the underlying provider operation. No automatic
+  // retry on this local deadline; late receipts cannot change recorded state.
+  async function boundedRead(step, action) {
+    let timer;
+    try {
+      return await Promise.race([
+        new Promise(done => { timer = setTimeout(() => done(receipt(step, "FAILED", {
+          error: "READ_DEADLINE_EXCEEDED", provider: resolve(step.target), timeout_ms: readTimeoutMs
+        })), readTimeoutMs); }),
+        Promise.resolve().then(action)
+      ]);
+    } finally { clearTimeout(timer); }
+  }
   // Natural-entry DAGs can bind an argument to a successful predecessor's receipt.
   // Legacy plans retain their literal JSON semantics.
   function materialize(state, step) {
@@ -152,6 +168,7 @@ function legionHost(tools, options = {}) {
   async function advance(state) {
     if (!state || state.version !== 1) throw Error("invalid legion state");
     validate(state.plan);
+    const readOnlyPlan = state.plan.steps.every(s => s.kind === "tool" && REGISTRY[s.target].effect === "read");
     if (["FAILED", "BLOCKED", "COMPLETED_UNVERIFIED"].includes(state.status)) return { state, summary: summary(state) };
     if (state.write_in_flight) {
       return blockUncertainWrite(state, pendingWrite(state));
@@ -160,7 +177,8 @@ function legionHost(tools, options = {}) {
       const next = ready(state);
       if (!next.length) {
         state.pending_model = [];
-        state.status = state.plan.steps.every(s => state.results[s.id]?.status === "SUCCESS") ? "COMPLETED_UNVERIFIED" : "BLOCKED";
+        state.status = state.plan.steps.every(s => state.results[s.id]?.status === "SUCCESS") ? "COMPLETED_UNVERIFIED" :
+          readOnlyPlan && Object.values(state.results).some(r => r.status === "FAILED") ? "FAILED" : "BLOCKED";
         await checkpoint(state);
         return { state, summary: summary(state) };
       }
@@ -168,10 +186,14 @@ function legionHost(tools, options = {}) {
       const reads = readyTools.filter(s => REGISTRY[s.target].effect === "read");
       const toolSteps = (reads.length ? reads.slice(0, MAX_PARALLEL) : readyTools.slice(0, 1));
       if (toolSteps.length) {
-        const responses = await Promise.all(toolSteps.map(step => perform(materialize(state, step), async () => {
-          state.write_in_flight = step.id;
-          await checkpoint(state);
-        }, state)));
+        const responses = await Promise.all(toolSteps.map(step => {
+          const resolved = materialize(state, step);
+          const action = () => perform(resolved, async () => {
+            state.write_in_flight = step.id;
+            await checkpoint(state);
+          }, state);
+          return readOnlyPlan && readTimeoutMs !== undefined ? boundedRead(resolved, action) : action();
+        }));
         for (const r of responses) {
           state.results[r.id] = r;
           state.trace.push({ event: "EXECUTED", step: r.id, status: r.status, provider: r.provider ?? null });
@@ -181,12 +203,12 @@ function legionHost(tools, options = {}) {
         }
         delete state.write_in_flight;
         const halted = responses.find(r => r.status === "FAILED") ?? responses.find(r => r.status === "BLOCKED");
-        if (halted) {
+        if (halted && !readOnlyPlan) {
           state.status = halted.status === "BLOCKED" ? "BLOCKED" : "FAILED";
           state.pending_model = [];
         }
         await checkpoint(state);
-        if (halted) return { state, summary: summary(state) };
+        if (halted && !readOnlyPlan) return { state, summary: summary(state) };
         continue;
       }
       const model = next.filter(s => s.kind === "skill");
