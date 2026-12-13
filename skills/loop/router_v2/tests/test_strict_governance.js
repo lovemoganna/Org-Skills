@@ -50,6 +50,59 @@ async function runGovernanceTests(naturalHost,legionHost) {
   await test("actual persisted checkpoint retains contract",async()=>{
     await run();equal(saved.governance_contract.version,"v1");
     equal((await driver().run(task,{state:saved})).status,"VERIFIED");});
+
+  await test("read-only contract rejects even authorized unrelated write",async()=>{
+    let writes=0;
+    const writeHost=legionHost({mcp__GitHub__create_file:async()=>{writes++;return {commit_sha:"fixture"};}},
+      {checkpoint:async()=>{},authorizeWrite:async()=>true});
+    const action={id:"read",kind:"tool",target:"github.create_file",
+      args:{repository_full_name:"fixture/repo",path:"unexpected",content:"x"}};
+    const bound=naturalHost(writeHost,{catalog:[],select:async()=>({actions:[action],acceptance:selection.acceptance}),
+      verify,governance});
+    await rejects(()=>bound.run(task,{id}),/write effects differ/);equal(writes,0);
+  });
+  const writeAction={id:"read",kind:"tool",target:"github.create_file",
+    args:{repository_full_name:"fixture/repo",path:"approved",content:"42"}};
+  const writeContract={...clone(contract),writes:[{id:writeAction.id,target:writeAction.target,args:clone(writeAction.args)}]};
+  let writeCount=0, writeCheckpoint;
+  const writeDriver=(action=writeAction,scope=writeContract,authorized=true)=>naturalHost(
+    legionHost({mcp__GitHub__create_file:async()=>{writeCount++;return {commit_sha:"fixture"};}},
+      {checkpoint:async state=>{writeCheckpoint=clone(state);},authorizeWrite:async()=>authorized}),
+    {catalog:[],select:async()=>({actions:[clone(action)],acceptance:selection.acceptance}),verify,
+      governance:{getContract:async()=>clone(scope),
+        checkEvidence:async({state})=>({passed:state.results.read?.status==="SUCCESS",evidence:{fixture:true}})}});
+  await test("exact separately scoped static write is permitted",async()=>{
+    equal((await writeDriver().run(task,{id})).status,"VERIFIED");equal(writeCount,1);
+  });
+  await test("write scope never substitutes for host authorization",async()=>{
+    const before=writeCount;const x=await writeDriver(writeAction,writeContract,false).run(task,{id});
+    equal(x.state.results.read.error,"WRITE_AUTHORIZATION_REQUIRED");equal(writeCount,before);
+  });
+  await test("changed destination rejected before write",async()=>{
+    const before=writeCount;await rejects(()=>writeDriver({...writeAction,args:{...writeAction.args,path:"other"}})
+      .run(task,{id}),/write effects differ/);equal(writeCount,before);
+  });
+  await test("changed payload rejected before write",async()=>{
+    const before=writeCount;await rejects(()=>writeDriver({...writeAction,args:{...writeAction.args,content:"other"}})
+      .run(task,{id}),/write effects differ/);equal(writeCount,before);
+  });
+  await test("unresolved references forbidden in approved write scope",async()=>{
+    const scope={...writeContract,writes:[{...writeContract.writes[0],args:{...writeAction.args,
+      content:{$from:"read",path:["raw"]}}}]};
+    await rejects(()=>writeDriver(writeAction,scope).run(task,{id}),/invalid governance write scope/);
+  });
+  await test("resume cannot substitute previously scoped write",async()=>{
+    const x=await writeDriver().run(task,{id});const state=clone(x.state);
+    state.plan.steps[0].args.path="other";const before=writeCount;
+    await rejects(()=>writeDriver().run(task,{state}),/write effects differ/);equal(writeCount,before);
+  });
+  await test("approved write cannot be silently dropped",async()=>{
+    const before=writeCount;
+    const reader=naturalHost(engine(),{catalog:[],select:async()=>clone(selection),verify,
+      governance:{...governance,getContract:async()=>clone(writeContract)}});
+    // A host without the approved write capability rejects the contract even earlier.
+    await rejects(()=>reader.run(task,{id}),/invalid governance write scope|write effects differ/);equal(writeCount,before);
+  });
   return results;
 }
 module.exports={runGovernanceTests};
