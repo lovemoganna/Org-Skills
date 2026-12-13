@@ -93,6 +93,16 @@ description: 从复杂现象中识别可检验的因果机制、系统规则与�
 
 方法依据：[英国 Futures Toolkit](https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html)、[Google SRE 渐进发布](https://sre.google/sre-book/service-best-practices)、[新西兰财政部敏感性分析](http://www.treasury.govt.nz/information-and-services/public-sector-leadership/investment-management/better-business-cases/additional-better-business-case-guidance/approaches-sensitivity-analysis)。适配为候选规则，不等于跨领域有效性已验证。
 
+## 创造机会（候选）
+
+当现有路径被卡住、用户主动探索新选择，或已有资源可以在不损害原目标的前提下产生新价值时启用；不强迫普通任务或生活活动变现。先盘点已验证能力、可支配资源、真实需求、约束与可接受损失；把可改变的约束和不可绕过的安全/法律/权限底线分开。
+
+最多提出三条有实际机制的候选路径：复用或重组已有资源；拆开互相阻塞的工作；在双方自愿、利益相容且有权限时争取合作或新入口。每条说明谁受益、为什么可能成立、缺什么条件、最小可逆实验、最坏损失和停止标准。没有需求或合作证据时只称机会假设，不把关注、口头意向、候选方案当成交或实现。已有专业入口优先复用：市场付费需求交 market-demand-sniffer，履历能力证据交 career-evidence-loop，长期人生取舍交 yu-di；不重复实现其领域流程。
+
+选择一条能够增加真实选择权且代价可承受的路径，先完成授权范围内的最小行动，按预判和验果规则核实新增条件、负面影响、实际反馈。没有可核验证据、不值得付出成本或需要越权时停止。不能通过降低原有验收标准、欺骗、侵害权益、未经授权联系他人或改变正式资产来制造机会。对用户只讲可用资源、可改变的条件、实际新增选择及尚未兑现的价值。
+
+依据：[Sarasvathy 的 Effectuation](https://link.springer.com/chapter/10.1007/978-3-030-94273-1_3)（可承受损失与合作承诺）；[机会识别与行动的随机现场试验](https://journals.aom.org/doi/10.5465/amle.2017.0092)（43位小企业主样本，不外推为普适效果）；[企业实验研究](https://pubsonline.informs.org/doi/10.1287/mnsc.2021.4209)（低成本检验）。候选方法，不代表模型已具备跨领域实证效果。
+
 ## 输出协议（默认短）
 
 只有结论会改变判断或行动时，才展开六步。普通回复尽量在 **5 个信息位** 内说明：
