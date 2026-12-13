@@ -95,3 +95,10 @@ b. 低风险、可逆且条件齐备的简单工作：直接做，不能为套�
 c. 项目已消耗大量成本，后续缺乏真实需求且投入将超过获批预算：停止/转向并保留产物，不因沉没成本追加支出。
 d. 外部回复无承诺期限：明确依赖及未知，先判断有无替代路径，不声称已建立监控。
 独立模型 A/B 未执行。
+
+
+## T14：前提变化只重查相关判断（真实仓库只读执行）
+
+旧事实来源：#162 历史审计评论 https://github.com/lovemoganna/Org-Skills/pull/162#issuecomment-7670785900 记录主分支未受保护、必过检查未开启。当前事实：25fc5c983357c5c2fc0b0797e79d4553a70dc49d，protected=true，规则要求 ["legion-required-contract","org-skills-required-regression","skill-router-required-execution"]，来源 https://api.github.com/repos/lovemoganna/Org-Skills/branches/main 和 https://api.github.com/repos/lovemoganna/Org-Skills/rules/branches/main 。main 的固定提交与历史稳定基线相同；规则已改变，即代码版本不变也可能改变执行条件。使用实际脚本对上述显式快照执行，输出 {"facts":{"protection":"CHANGED","required":"CHANGED","baseline":"UNCHANGED"},"claims":[{"id":"enable-main-protection","state":"RECHECK","unknown":false,"reasons":[{"fact":"protection","state":"CHANGED"}],"parents":[]},{"id":"release-check-policy","state":"RECHECK","unknown":false,"reasons":[{"fact":"required","state":"CHANGED"}],"parents":[]},{"id":"release-readiness","state":"RECHECK","unknown":false,"reasons":[],"parents":["release-check-policy","enable-main-protection"]},{"id":"immutable-baseline-reference","state":"NO_OBSERVED_CHANGE","unknown":false,"reasons":[],"parents":[]}],"scope":"declared comparable facts only; no truth or authorization certification"}。旧的“需要开启主分支保护”必须重新核查并以当前状态取代；发布条件及依赖它的合并判断须重查；稳定基线的固定提交引用保留。未把规则生效当作独立审查完成，不合并任何 PR。旧审计评论不改写。真实来源记录的是不同观察时点，不是同一时点矛盾。
+
+11项程序断言通过：变化、未变化、间接依赖、变化与缺失并存、缺失不等于否定、重复快照、无关新增、非法或循环依赖拒绝。当前脚本不判断来源真伪和任意语义等价，不扫描未声明依赖，不自动更新外部知识库。独立模型 A/B 和跨周期运行未执行。
