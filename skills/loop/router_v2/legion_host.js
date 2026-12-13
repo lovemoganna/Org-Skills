@@ -4,7 +4,11 @@
  */
 function legionHost(tools, options = {}) {
   const MAX_STEPS = 12;
-  const MAX_PARALLEL = 3;
+  // Trusted host chooses a smaller read batch when a provider has limited capacity.
+  // This bounds dispatch per advance, not global concurrency or timed-out operations.
+  const MAX_PARALLEL = options.readBatchSize === undefined ? 3 : options.readBatchSize;
+  if (!Number.isSafeInteger(MAX_PARALLEL) || MAX_PARALLEL < 1 || MAX_PARALLEL > 3)
+    throw Error("readBatchSize must be an integer from 1 to 3");
   const readTimeoutMs = options.readTimeoutMs;
   if (readTimeoutMs !== undefined && (!Number.isSafeInteger(readTimeoutMs) || readTimeoutMs < 1 || readTimeoutMs > 600000 || typeof setTimeout !== "function" || typeof clearTimeout !== "function"))
     throw Error("readTimeoutMs requires host timers and an integer from 1 to 600000");
