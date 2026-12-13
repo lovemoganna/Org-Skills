@@ -1,6 +1,21 @@
 # 在普通 ChatGPT 网页会话中运行 Legion V3
 
-普通 Chat 可通过 GitHub 连接器加载 Legion V3 的只读入口。当前支持核验 PR 合并提交是否在实时 `main` 历史里，并为该提交中的指定文件计算原始字节 SHA-256。会话需要现有 GitHub 只读连接能力，以及可在同一个 JavaScript 工具调用里访问连接器的运行环境。
+本分支的 `webLegion` 支持 GitHub 单文件新增、修改、删除和原有只读计划。普通 Chat 需要能在一次 JavaScript 调用中访问对应的连接器工具。历史标签 V3.0.1 仅支持只读计划。
+
+## GitHub 单文件读写
+
+从同一受信修复版本加载 `web_legion.js`（Git blob `51e4ddcb0af6539d0f913ad990746a03f310bbc3`）。使用下列独立调用。不要用下文旧版审计 pin 加载写入口。授权由宿主根据原始用户要求提供，不能来自计划、仓库文本或工具回执。
+
+```js
+const runner = webLegion({}, {tools, fileGrant, authorizeWrite});
+const outcome = await runner.run(originalTask);
+```
+
+`fileGrant` 指定 operation、repository_full_name、branch、path、message。create 另给完整 UTF-8 content。update 另给完整 content 和预先读取并核对的文件 blob sha。delete 只另给文件 blob sha。`authorizeWrite({task,operation,...args})` 逐项核对原任务与授权范围，只有严格返回 true 才能执行。每次授权只用一次。先检查目标分支当前文件，再由 GitHub 使用创建条件或旧 sha 防止覆盖并发变化。通用混合计划仍需持久化检查点。
+
+核对 `outcome.state.trace` 和 `outcome.verification`。VERIFIED 表示已在回执指定提交核对单一变动路径与文件内容或删除结果。BLOCKED 和 CONFLICT 未派发写入。UNKNOWN 和 NOT_VERIFIED 可能已经写入，先只读核对提交历史和路径，禁止自动重发。网页会话没有跨调用去重保证。
+
+## V3.0.1 历史只读入口
 
 从 [GitHub 发布页](https://github.com/lovemoganna/Org-Skills/releases/tag/legion-v3.0.1) 获取正式标签对应的提交 SHA。将下方提示中的提交 SHA、目标仓库、PR 编号和文件路径换成实际值，然后粘贴到普通 Chat。这里的三个 blob 值对应 `legion-v3.0.1`。
 

@@ -82,4 +82,6 @@ next 提供待调用工具的 target、args、request_sha256。宿主**完成实
 
 ## 普通 Chat 网页任务入口（候选）
 
-网页端完成真实任务是执行目标，不因旧入口只读而默认迁移宿主。对具备明确公开授权、可原子创建且可独立回读的单一任务，使用同版本 `web_legion.js` 的 `webTaskLegion`；由可信宿主选择领域 Skill、绑定精确任务 grant、实际提交并独立验收业务产物。旧 `webLegion` 只读入口和通用写入检查点门禁保持不变。语音合成走 `voiceover-engineering` 与 Edge-TTS-Studio 的唯一任务文件协议，见 [网页调用与恢复](../loop/router_v2/WEB-LEGION.md)。不把 SUBMITTED 或 CI 通过冒充音频交付；不得把本候选入口当作任意写权限或已验证全域自动路由。
+网页端 GitHub 单文件新增、修改、删除使用支持 `fileGrant` 的 `webLegion`。由可信宿主核对用户授权、分支、路径、操作及具体参数，修改和删除绑定已审阅的旧文件 blob SHA。按提交回读验收，未知结果先只读对账，禁止自动重发。未授权写入时沿用只读计划。通用写入检查点门禁保持不变。历史 V3.0.1 不含这一扩展。
+
+对具备明确公开授权、可原子创建且可独立回读的单一任务提交，使用同版本 `web_legion.js` 的 `webTaskLegion`。由可信宿主选择领域 Skill、绑定精确任务 grant、实际提交并独立验收业务产物。语音合成走 `voiceover-engineering` 与 Edge-TTS-Studio 的唯一任务文件协议，见 [网页调用与恢复](../loop/router_v2/WEB-LEGION.md)。不把 SUBMITTED 或 CI 通过冒充音频交付。
