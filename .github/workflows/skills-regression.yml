@@ -15,6 +15,7 @@ permissions:
 
 jobs:
   regression:
+    name: org-skills-required-regression
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
