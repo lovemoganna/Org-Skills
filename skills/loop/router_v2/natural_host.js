@@ -6,6 +6,41 @@ function naturalHost(legion, bindings) {
     catalog.set(item.name, item);
   }
   const clone = value => JSON.parse(JSON.stringify(value));
+  // Optional strict governance is configured by the trusted host, not task/Skill text.
+  const governance = bindings.governance == null ? null : {
+    getContract: bindings.governance.getContract,
+    checkEvidence: bindings.governance.checkEvidence
+  };
+  if (governance && (typeof governance.getContract !== "function" ||
+      typeof governance.checkEvidence !== "function"))
+    throw Error("strict governance requires trusted contract and evidence callbacks");
+  function normalizeContract(value, task, id) {
+    if (!value || value.task !== task || value.id !== id ||
+        typeof value.version !== "string" || !value.version.trim() ||
+        !Array.isArray(value.criteria) || !value.criteria.length)
+      throw Error("invalid governance contract");
+    const ids = new Set();
+    const criteria = value.criteria.map(c => {
+      if (!c || typeof c.id !== "string" || !/^[\w-]{1,80}$/.test(c.id) ||
+          ids.has(c.id) || typeof c.statement !== "string" || !c.statement.trim())
+        throw Error("invalid governance criterion");
+      ids.add(c.id);
+      return {id:c.id, statement:c.statement};
+    });
+    return {task,id,version:value.version,criteria};
+  }
+  function checkContract(plan, contract) {
+    if (plan.goal !== contract.task || plan.id !== contract.id ||
+        !Array.isArray(plan.acceptance) || plan.acceptance.length !== contract.criteria.length ||
+        new Set(plan.acceptance.map(c => c.id)).size !== contract.criteria.length ||
+        !contract.criteria.every(c => plan.acceptance.some(a => a.id === c.id)))
+      throw Error("acceptance differs from trusted governance contract");
+  }
+  function checkCheckpoint(state, contract) {
+    if (JSON.stringify(state.governance_contract) !== JSON.stringify(contract))
+      throw Error("governance contract changed or missing on checkpoint");
+    checkContract(state.plan, contract);
+  }
   const available = legion.capabilities().filter(tool => tool.available).map(tool => {
     const info = bindings.capabilityInfo?.[tool.id];
     return info === undefined ? tool : {...tool, details:clone(info)};
@@ -75,7 +110,14 @@ function naturalHost(legion, bindings) {
   async function run(task, options = {}) {
     if (typeof task !== "string" || !task.trim()) throw Error("natural-language task required");
     let state = options.state;
+    const id = state?.plan?.id ?? options.id ?? "legion";
+    if (state?.governance_contract && !governance)
+      throw Error("strict governance cannot be removed on resume");
+    const contract = governance
+      ? normalizeContract(await governance.getContract({task,id}),task,id)
+      : null;
     if (state) {
+      if (contract) checkCheckpoint(state,contract);
       if (state.natural_entry !== 1 || state.plan.goal !== task) throw Error("task does not match checkpoint");
       // A resumed run must not lose the durable checkpoint required for pending writes.
       const writes = new Set(legion.capabilities().filter(tool => tool.effect === "write").map(tool => tool.id));
@@ -83,9 +125,14 @@ function naturalHost(legion, bindings) {
         step.kind === "tool" && writes.has(step.target) && state.results[step.id]?.status !== "SUCCESS"))
         throw Error("pending writes require a durable host checkpoint on resume");
     } else {
-      const selection = await bindings.select({task, skills: [...catalog.values()], tools: available});
+      const selection = await bindings.select({task, skills: [...catalog.values()], tools: available,
+        ...(contract ? {contract:clone(contract)} : {})});
       if (selection?.blocked) return {status:"BLOCKED", reason: String(selection.blocked)};
-      state = compile(task, selection, options.id ?? "legion");
+      state = compile(task, selection, id);
+      if (contract) {
+        checkContract(state.plan,contract);
+        state.governance_contract = clone(contract);
+      }
       await legion.save(state);
     }
     let execution = await legion.advance(state);
@@ -133,8 +180,30 @@ function naturalHost(legion, bindings) {
     const result = {state, route:state.route, summary:execution.summary, status:state.status};
     if (state.status !== "COMPLETED_UNVERIFIED") return result;
     if (typeof bindings.verify !== "function") return {...result, status:"NOT_VERIFIED"};
-    const verification = await bindings.verify({task,state:clone(state),acceptance:clone(state.plan.acceptance)});
-    return {...result, status:accepted(verification,state.plan.acceptance) ? "VERIFIED" : "NOT_VERIFIED", verification};
+    if (contract) checkCheckpoint(state,contract);
+    const verification = await bindings.verify({task,state:clone(state),acceptance:clone(state.plan.acceptance),
+      ...(contract ? {contract:clone(contract)} : {})});
+    if (!accepted(verification,state.plan.acceptance))
+      return {...result,status:"NOT_VERIFIED",verification};
+    if (!contract) return {...result,status:"VERIFIED",verification};
+    const governanceChecks = [];
+    for (const criterion of contract.criteria) {
+      let proof;
+      try {
+        proof = await governance.checkEvidence({task,criterion:clone(criterion),
+          check:clone(verification.checks.find(c => c.id === criterion.id)),
+          state:clone(state)});
+      } catch (_) {
+        proof = null;
+      }
+      const passed = proof?.passed === true && proof.evidence &&
+        typeof proof.evidence === "object" && !Array.isArray(proof.evidence) &&
+        Object.keys(proof.evidence).length > 0;
+      governanceChecks.push({id:criterion.id,passed:!!passed,
+        ...(passed ? {evidence:clone(proof.evidence)} : {})});
+    }
+    return {...result,status:governanceChecks.every(c => c.passed) ? "VERIFIED" : "NOT_VERIFIED",
+      verification,governanceVerification:{contract:clone(contract),checks:governanceChecks}};
   }
   return {run};
 }
