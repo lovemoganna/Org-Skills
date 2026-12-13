@@ -83,6 +83,16 @@ description: 从复杂现象中识别可检验的因果机制、系统规则与�
 - 没有新的证据或行动无法改变结果：停止重复，回到“定果/寻因/识网”。
 - 不把“数据改善”自动归功于本次动作；不以单案成功宣称普适规律。
 
+## 决策前预判（候选）
+
+只在拟议决定可能造成实质损失、资源挤占、外部反应或难以逆转的后果时启用；简单任务直接执行。先固定原目标与当前事实，比较维持现状和拟议动作；必要时增加一个低成本可逆方案。对会改变选择的影响，沿“动作 → 直接变化 → 其他环节/人的反应 → 最终影响”检查因果链；同时找一个合理反例或失效条件。不要把推演当成已发生事实，不凭空给概率、阈值或收益。
+
+明确哪些假设决定结论；有可靠数量时做情景计算、找改变选择的临界条件，缺关键数据时先取证。比较立即收益与后续代价，关注容量、依赖、激励、延迟反馈和机会成本，但不为凑齐分类制造风险。选择能保持原目标、代价可承受的方案，预先记录观察指标、观察期限、停止/回退条件；不可逆或未授权动作仍须独立审批。实际结果出现后核对原推演，保留反证，不事后改写预测；没有新增决策价值就停止。
+
+输出尽量只说：做了会怎样、最怕什么、建议怎么做、怎样判断猜错。数字与技术证据可留在可查记录，不隐藏关键假设。例：`scripts/queue_scenario.js` 可用显式假设模拟有限期积压和阈值，运行 `node skills/causal-net-loop/scripts/queue_scenario.js --self-test`；它不是实际业务预测器，不估算真实风险识别率，也不自动执行策略。
+
+方法依据：[英国 Futures Toolkit](https://www.gov.uk/government/publications/futures-toolkit-for-policy-makers-and-analysts/the-futures-toolkit-html)、[Google SRE 渐进发布](https://sre.google/sre-book/service-best-practices)、[新西兰财政部敏感性分析](http://www.treasury.govt.nz/information-and-services/public-sector-leadership/investment-management/better-business-cases/additional-better-business-case-guidance/approaches-sensitivity-analysis)。适配为候选规则，不等于跨领域有效性已验证。
+
 ## 输出协议（默认短）
 
 只有结论会改变判断或行动时，才展开六步。普通回复尽量在 **5 个信息位** 内说明：
