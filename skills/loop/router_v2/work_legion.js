@@ -127,7 +127,7 @@ function workLegion(tools, config) {
       if (owned && await owned.authorizeWrite(request)) return owned.verifyWrite(request);
       return config.verifyWrite ? config.verifyWrite(request) : {confirmed:false};
     };
-    const legion = host(runtimeTools,{approvedAdapters:adapters,authorizeWrite,verifyWrite,checkpoint});
+    const legion = host(runtimeTools,{approvedAdapters:adapters,authorizeWrite,verifyWrite,checkpoint,readBatchSize:config.readBatchSize});
     const native = kind => async payload => {
       if (!config.onNativeRequest) return call("native_mailbox.py",["request",session,kind],payload);
       const {id} = await call("native_mailbox.py",["issue",session,kind],payload);
