@@ -54,8 +54,28 @@
       }
     ]
   },
-  "results": {},
-  "trace": [],
+  "results": {
+    "write": {
+      "id": "write",
+      "target": "github.create_file",
+      "kind": "tool",
+      "status": "SUCCESS",
+      "provider": "mcp__GitHub__create_file",
+      "raw": {
+        "result": {
+          "commit_sha": "c0067c7d6869594fff37731fe948e6d4297ada90"
+        }
+      }
+    }
+  },
+  "trace": [
+    {
+      "event": "EXECUTED",
+      "step": "write",
+      "status": "SUCCESS",
+      "provider": "mcp__GitHub__create_file"
+    }
+  ],
   "status": "PLANNED",
   "trust": "HOST_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
   "natural_entry": 1,
@@ -84,6 +104,5 @@
         }
       }
     ]
-  },
-  "write_in_flight": "write"
+  }
 }
