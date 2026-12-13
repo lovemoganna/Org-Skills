@@ -27,7 +27,22 @@ function naturalHost(legion, bindings) {
       ids.add(c.id);
       return {id:c.id, statement:c.statement};
     });
-    return {task,id,version:value.version,criteria};
+    // Candidate strict mode is read-only unless the separately owned contract names exact static writes.
+    const writes = value.writes ?? [];
+    if (!Array.isArray(writes)) throw Error("invalid governance write scope");
+    const writeIds = new Set();
+    const hasReference = x => x && typeof x === "object" &&
+      (Object.hasOwn(x,"$from") || Object.values(x).some(hasReference));
+    const approvedWrites = writes.map(w => {
+      if (!w || typeof w.id !== "string" || !/^[\w-]{1,80}$/.test(w.id) ||
+          writeIds.has(w.id) || typeof w.target !== "string" ||
+          registry.get(w.target)?.effect !== "write" || !w.args ||
+          typeof w.args !== "object" || Array.isArray(w.args) || hasReference(w.args))
+        throw Error("invalid governance write scope");
+      writeIds.add(w.id);
+      return {id:w.id,target:w.target,args:clone(w.args)};
+    });
+    return {task,id,version:value.version,criteria,writes:approvedWrites};
   }
   function checkContract(plan, contract) {
     if (plan.goal !== contract.task || plan.id !== contract.id ||
@@ -35,6 +50,15 @@ function naturalHost(legion, bindings) {
         new Set(plan.acceptance.map(c => c.id)).size !== contract.criteria.length ||
         !contract.criteria.every(c => plan.acceptance.some(a => a.id === c.id)))
       throw Error("acceptance differs from trusted governance contract");
+    // Match the entire effect set before dispatch, not merely the acceptance IDs.
+    const effects = new Map(legion.capabilities().map(t => [t.id,t.effect]));
+    const actual = plan.steps.filter(step => step.kind === "tool" && effects.get(step.target) === "write");
+    if (plan.steps.some(step => step.kind === "tool" && !effects.has(step.target)))
+      throw Error("unknown effect in governance plan");
+    if (actual.length !== contract.writes.length ||
+        !actual.every(step => contract.writes.some(w => w.id === step.id && w.target === step.target &&
+          JSON.stringify(w.args) === JSON.stringify(step.args))))
+      throw Error("write effects differ from trusted governance contract");
   }
   function checkCheckpoint(state, contract) {
     if (JSON.stringify(state.governance_contract) !== JSON.stringify(contract))
