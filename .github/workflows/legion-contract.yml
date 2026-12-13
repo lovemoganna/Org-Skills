@@ -2,10 +2,6 @@ name: Legion Mode candidate contract
 
 on:
   pull_request:
-    paths:
-      - 'skills/loop/router_v2/**'
-      - 'skills/skill-router/SKILL.md'
-      - '.github/workflows/legion-contract.yml'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +9,7 @@ permissions:
 
 jobs:
   contract:
+    name: legion-required-contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
