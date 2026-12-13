@@ -246,7 +246,7 @@ function legionHost(tools, options = {}) {
     await checkpoint(resumed);
     return advance(resumed);
   }
-  async function finishSkills(state, answers) {
+  async function recordSkills(state, answers) {
     if (state.status !== "AWAITING_MODEL" || !Array.isArray(answers) || !answers.length ||
         new Set(answers.map(item => item.id)).size !== answers.length) throw Error("skill step is not pending");
     for (const {id, output, source} of answers) {
@@ -259,9 +259,16 @@ function legionHost(tools, options = {}) {
       state.results[id] = receipt(step, "SUCCESS", { model_output: output, source, self_reported: true });
       state.trace.push({ event: "MODEL_STEP_RECORDED", step: id, status: "SUCCESS" });
     }
+    const recorded = new Set(answers.map(item => item.id));
+    state.pending_model = state.pending_model.filter(step => !recorded.has(step.id));
+    state.status = state.pending_model.length ? "AWAITING_MODEL" : "RUNNING";
+    await checkpoint(state);
+    return { state, summary: summary(state) };
+  }
+  async function finishSkills(state, answers) {
+    await recordSkills(state, answers);
     state.status = "RUNNING";
     state.pending_model = [];
-    await checkpoint(state);
     return advance(state);
   }
   async function finishSkill(state, id, output, source) {
@@ -288,7 +295,7 @@ function legionHost(tools, options = {}) {
     await checkpoint(state);
     return advance(state);
   }
-  return { init, advance, retryRead, reconcileWrite, finishSkill, finishSkills, capabilities, summary, save: checkpoint,
+  return { init, advance, retryRead, reconcileWrite, finishSkill, finishSkills, recordSkills, capabilities, summary, save: checkpoint,
     hasCheckpoint: () => typeof options.checkpoint === "function",
     hasWriteVerifier: () => typeof options.verifyWrite === "function" };
 }
