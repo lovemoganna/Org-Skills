@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "plan": {
+    "id": "live-write-20261213",
+    "goal": "Create exactly one harmless governance fixture on isolated test branch, verify exact contents and avoid repeat write.",
+    "steps": [
+      {
+        "id": "write",
+        "kind": "tool",
+        "target": "github.create_file",
+        "args": {
+          "repository_full_name": "lovemoganna/Org-Skills",
+          "branch": "test/legion-governance-live-20261213",
+          "path": "tests/legion-governance-live-fixture.txt",
+          "content": "Legion governance live test: 42\n",
+          "message": "Test only: scoped governance fixture"
+        },
+        "depends_on": []
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "fixture",
+        "evidence_from": [
+          "write"
+        ]
+      }
+    ]
+  },
+  "original_plan": {
+    "id": "live-write-20261213",
+    "goal": "Create exactly one harmless governance fixture on isolated test branch, verify exact contents and avoid repeat write.",
+    "steps": [
+      {
+        "id": "write",
+        "kind": "tool",
+        "target": "github.create_file",
+        "args": {
+          "repository_full_name": "lovemoganna/Org-Skills",
+          "branch": "test/legion-governance-live-20261213",
+          "path": "tests/legion-governance-live-fixture.txt",
+          "content": "Legion governance live test: 42\n",
+          "message": "Test only: scoped governance fixture"
+        },
+        "depends_on": []
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "fixture",
+        "evidence_from": [
+          "write"
+        ]
+      }
+    ]
+  },
+  "results": {},
+  "trace": [],
+  "status": "PLANNED",
+  "trust": "HOST_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+  "natural_entry": 1,
+  "selected_skills": {},
+  "route": "direct",
+  "governance_contract": {
+    "task": "Create exactly one harmless governance fixture on isolated test branch, verify exact contents and avoid repeat write.",
+    "id": "live-write-20261213",
+    "version": "frozen-v1",
+    "criteria": [
+      {
+        "id": "fixture",
+        "statement": "Exact fixture on isolated branch; actual commit and content independently checked."
+      }
+    ],
+    "writes": [
+      {
+        "id": "write",
+        "target": "github.create_file",
+        "args": {
+          "repository_full_name": "lovemoganna/Org-Skills",
+          "branch": "test/legion-governance-live-20261213",
+          "path": "tests/legion-governance-live-fixture.txt",
+          "content": "Legion governance live test: 42\n",
+          "message": "Test only: scoped governance fixture"
+        }
+      }
+    ]
+  }
+}
