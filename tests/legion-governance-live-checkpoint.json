@@ -84,5 +84,6 @@
         }
       }
     ]
-  }
+  },
+  "write_in_flight": "write"
 }
