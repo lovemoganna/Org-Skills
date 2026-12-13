@@ -16,6 +16,27 @@ LABELS = {'KEEP', 'PATCH', 'REFORGE', 'BLOCK'}
 MANIFEST = 'skills/note-reforge/evals/evals.json'
 
 
+def classify_source(raw, expected):
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual == expected:
+        return actual, 'EXACT'
+    # Diagnose only uniform LF or CRLF text; do not normalize mixed/standalone CR.
+    if b'\x00' not in raw and b'\n' in raw:
+        try:
+            raw.decode('utf-8')
+        except UnicodeDecodeError:
+            return actual, 'MISMATCH'
+        if b'\r' not in raw:
+            alternate = raw.replace(b'\n', b'\r\n')
+        elif not re.search(br'(?<!\r)\n|\r(?!\n)', raw):
+            alternate = raw.replace(b'\r\n', b'\n')
+        else:
+            alternate = None
+        if alternate is not None and hashlib.sha256(alternate).hexdigest() == expected:
+            return actual, 'LINE_ENDING_ONLY'
+    return actual, 'MISMATCH'
+
+
 def audit(root, data):
     root = Path(root).resolve()
     cases = data['evals']
@@ -49,10 +70,11 @@ def audit(root, data):
         expected = c['source_sha256']
         if not isinstance(expected, str) or not re.fullmatch('[0-9a-f]{64}', expected):
             raise ValueError('invalid source_sha256')
-        actual = hashlib.sha256(path.read_bytes()).hexdigest()
-        hashes.append({'case_id': cid, 'expected': expected, 'actual': actual, 'match': actual == expected})
+        actual, classification = classify_source(path.read_bytes(), expected)
+        hashes.append({'case_id': cid, 'expected': expected, 'actual': actual, 'match': actual == expected,
+                       'classification': classification})
         if actual != expected:
-            findings.append(f'source hash mismatch: {cid}')
+            findings.append(f'source hash mismatch: {cid} ({classification})')
         tokens = re.split(r'[^A-Za-z]+', f'{cid} {rel.name}'.upper())
         if label in tokens:
             exposed += 1
@@ -64,7 +86,9 @@ def audit(root, data):
     if exposed:
         findings.append(f'expected decision appears in case ID/source basename: {exposed}')
     return {'cases': len(cases), 'counts': dict(counts), 'held_out': dict(held), 'label_exposure': exposed,
-            'hash_matches': sum(x['match'] for x in hashes), 'hashes': hashes, 'findings': findings,
+            'hash_matches': sum(x['match'] for x in hashes),
+            'line_ending_only': sum(x['classification'] == 'LINE_ENDING_ONLY' for x in hashes),
+            'hashes': hashes, 'findings': findings,
             'scope': 'integrity and obvious label exposure only; not a blind or behavioral evaluation'}
 
 
@@ -96,6 +120,35 @@ def self_test():
         else:
             raise AssertionError('outside checkout accepted')
     print('PASS: clean, byte drift, label exposure, missing coverage, count mismatch, path escape (6 checks)')
+    lf = '原始\n样本\n'.encode()
+    crlf = lf.replace(b'\n', b'\r\n')
+    h = lambda b: hashlib.sha256(b).hexdigest()
+    for raw, expected, classification in [
+        (lf, h(lf), 'EXACT'), (crlf, h(crlf), 'EXACT'),
+        (lf, h(crlf), 'LINE_ENDING_ONLY'), (crlf, h(lf), 'LINE_ENDING_ONLY'),
+        (lf + b'changed', h(crlf), 'MISMATCH'),
+        (b'a\r\nb\n', h(b'a\r\nb\r\n'), 'MISMATCH'),
+        (b'a\rb\n', h(b'a\rb\r\n'), 'MISMATCH'),
+        (b'a\x00\n', h(b'a\x00\r\n'), 'MISMATCH'),
+        (b'\xff\n', h(b'\xff\r\n'), 'MISMATCH'),
+        (b'abc', h(b'abcd'), 'MISMATCH'),
+        (b'a\n', h(b'a\r\n\r\n'), 'MISMATCH'),
+    ]:
+        actual, reason = classify_source(raw, expected)
+        assert reason == classification
+        assert actual == h(raw)
+        assert (actual == expected) == (reason == 'EXACT')
+    # Regression: line-ending diagnosis must not pass the byte-integrity gate.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / 'sample.org').write_bytes(lf)
+        case = {'case_id': 'sample', 'expected_decision': 'KEEP',
+                'is_held_out': True, 'files': ['sample.org'], 'source_sha256': h(crlf)}
+        report = audit(root, {'evals': [case], 'total_cases': 1,
+                              'distribution': {'KEEP': 1}, 'held_out_count': 1})
+        assert report['hash_matches'] == 0 and report['line_ending_only'] == 1
+        assert any('source hash mismatch' in f for f in report['findings'])
+    print('PASS: 11 line-ending classification cases and strict audit gate')
 
 
 if __name__ == '__main__':
