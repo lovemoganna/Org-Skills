@@ -107,7 +107,7 @@ function naturalHost(legion, bindings) {
       }
       if (state.status !== "AWAITING_MODEL") break;
       const ready = state.pending_model.slice(0,3);
-      const answers = await Promise.all(ready.map(async step => {
+      const outcomes = await Promise.allSettled(ready.map(async step => {
         const skill = state.selected_skills?.[step.target] ?? catalog.get(step.target);
         if (!skill || !catalog.has(step.target)) throw Error("unavailable Skill in checkpoint");
         const instructions = await bindings.readSkill(skill);
@@ -121,8 +121,16 @@ function naturalHost(legion, bindings) {
         const source = [skill.path,skill.source_sha256].filter(Boolean).join("@") + " | " + answer.source;
         return {id:step.id,output:answer.output,source};
       }));
-      const blocked = answers.find(item => item.blocked);
-      if (blocked) return {status:"BLOCKED",reason:blocked.blocked,route:state.route,state,summary:execution.summary};
+      const answers = outcomes.filter(item => item.status === "fulfilled" && !item.value.blocked).map(item => item.value);
+      const interrupted = outcomes.map((item,i) => item.status === "rejected" ?
+        {id:ready[i].id,reason:"native Skill execution failed"} :
+        item.value.blocked ? {id:ready[i].id,reason:item.value.blocked} : null).filter(Boolean);
+      if (interrupted.length) {
+        // Preserve completed siblings before returning; do not advance to dependent actions
+        // or automatically retry an interrupted model step in this invocation.
+        if (answers.length) execution = await legion.recordSkills(state,answers);
+        return {status:"BLOCKED",reason:interrupted[0].reason,interrupted,route:state.route,state:execution.state,summary:execution.summary};
+      }
       if (answers.length === 1) {
         const {id,output,source} = answers[0];
         execution = await legion.finishSkill(state,id,output,source);
