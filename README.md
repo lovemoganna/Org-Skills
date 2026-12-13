@@ -25,6 +25,7 @@
 | 把编程文章、代码教程或脚本变成干净、可执行、可验证的 Org 文学编程 | `org-literate-engineering` | skills/org-literate-engineering/SKILL.md |
 | 将新资料融入既有 Org Wiki，维护证据、关系、索引与日志 | `llm-wiki-maintainer` | skills/llm-wiki-maintainer/SKILL.md |
 | 把旧 Org / Markdown 笔记炼成更好用的下一版 | `note-reforge` | skills/note-reforge/SKILL.md |
+| 将难懂的书籍、论文和专业知识解释成普通人能理解的内容 | `knowledge-democratization` | skills/knowledge-democratization/SKILL.md |
 | 将课程字幕、讲义和练习炼成可追溯的长期笔记，按授权发布 | `learning-knowledge-meta` | skills/learning-knowledge-meta/SKILL.md |
 | 读取公开 X/Twitter 帖文并核验正文 | `x-link-reader` | skills/x-link-reader/SKILL.md |
 | 从突发经营事件或业务目标提炼值得决策的分析任务 | `business-owner` | skills/business-owner/SKILL.md |
@@ -125,6 +126,7 @@
 | `org-literate-engineering` | 把编程材料变成干净、可执行、可参数化、可验证、可收敛修复的 Org 文学编程 | `skills/org-literate-engineering/SKILL.md` | Active |
 | `llm-wiki-maintainer` | 证据驱动的持续 Org Wiki 维护、问答与质检 | `skills/llm-wiki-maintainer/SKILL.md` | Audit/plan CI + live 21-page audit passed; real-source T17 pending |
 | `note-reforge` | 把历史 Org / Markdown 笔记炼成可检索、可判断、可执行的下一版知识资产 | `skills/note-reforge/SKILL.md` | Active |
+| `knowledge-democratization` | 降低阅读门槛，保留核心机制、条件与证据，删除无效表达 | `skills/knowledge-democratization/SKILL.md` | V0.1.0 candidate; internal replay; independent reader eval pending |
 | `learning-knowledge-meta` | 课程材料的可追溯知识炼化、跨章节整合和授权发布编排 | `skills/learning-knowledge-meta/SKILL.md` | 单节课程独立复核，Org Notes 发布与重复输入已验证 |
 | `x-link-reader` | 公开 X/Twitter 内容只读获取与来源核验 | `skills/x-link-reader/SKILL.md` | Network E2E pending |
 | `business-owner` | 从真实业务事件/经营目标制定决策挑战并验收分析价值 | `skills/business-owner/SKILL.md` | Active; decision framing |
