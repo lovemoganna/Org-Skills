@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   contract:
+    name: legion-required-contract
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
