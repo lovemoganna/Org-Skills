@@ -9,17 +9,13 @@ on:
       - "plugins/org-museum/**"
       - ".github/workflows/skills-regression.yml"
   pull_request:
-    paths:
-      - "skills/**"
-      - "README.md"
-      - "plugins/org-museum/**"
-      - ".github/workflows/skills-regression.yml"
 
 permissions:
   contents: read
 
 jobs:
   regression:
+    name: org-skills-required-regression
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
