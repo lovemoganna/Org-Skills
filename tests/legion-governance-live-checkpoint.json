@@ -76,7 +76,7 @@
       "provider": "mcp__GitHub__create_file"
     }
   ],
-  "status": "PLANNED",
+  "status": "COMPLETED_UNVERIFIED",
   "trust": "HOST_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
   "natural_entry": 1,
   "selected_skills": {},
@@ -104,5 +104,6 @@
         }
       }
     ]
-  }
+  },
+  "pending_model": []
 }
