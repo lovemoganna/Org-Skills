@@ -1,0 +1,114 @@
+✔ grant pins branch, operation and exact bytes (13.2295ms)
+✔ different observed head with a different commit message blocks before staging (7.2517ms)
+✔ scope is host-only; exact immutable coordinates, UTF-8 size, changed bytes and closed schema (12.3765ms)
+✔ missing opt-in, unbounded grants, main and unavailable originals fail before writes (10.3479ms)
+✔ stable acquisition-day identity; missing evidence and wrong official resource rejected (28.069ms)
+✔ isolated adapter verifies same key, refuses conflicting payload and never blindly appends (25.4448ms)
+﹣ persistent runner reconciles injected lost response and resumes without another append (6.8703ms) # SKIP
+✔ capacity boundary: 999 total rows permits last write; full and oversized grids reject new writes (161.2341ms)
+✔ lost last-slot receipt remains verifiable and replay does not write again (71.7363ms)
+✔ two different keys competing for final slot cannot both write (65.6346ms)
+✔ T27: lease busy, expired takeover, persisted monotonic epoch (16.2469ms)
+✔ T28: old fencing token rejected, one idempotent effect committed (1.362ms)
+✔ T29: renewal retains epoch; expired token cannot commit (1.4743ms)
+✔ T29: worker crash after claim then fresh host recovery (6.2441ms)
+✔ T29: denied host authorization has no provider effect (0.6522ms)
+✔ T29: host failure after durable claim but before commit has zero effects (9.4998ms)
+✔ T29: provider error before side effect remains uncertain, no false success (1.7117ms)
+✔ T29: lost ACK after committed effect must be read back and deduplicated (1.0356ms)
+✔ T29: owner switches after old read but before CAS; stale effect fenced (2.7747ms)
+✔ T29: bad checkpoint and unbounded CAS conflicts fail closed (9.5448ms)
+✔ T29: invalid token, path traversal, and lease config rejected (8.4641ms)
+✔ cross-domain real functions parallel, then native model handoff (87.3251ms)
+✔ missing capability blocks and does not invent success (6.9139ms)
+✔ write action requires trusted host authorization independent of plan (7.1783ms)
+✔ reject unsafe targets, invalid dependencies, duplicate ids and missing acceptance (5.3874ms)
+✔ failed provider response halts, dependent Skills do not run (0.7684ms)
+✔ provider missing result cannot be promoted by raw success envelope (5.6443ms)
+✔ checkpoints are emitted per real result, not plans alone (7.9507ms)
+✔ host adapters generalize across providers but reject unreviewed overrides (1.4713ms)
+✔ bounded read retry preserves first failure evidence and resource identity (10.6742ms)
+✔ Work connector names resolve for a three-provider plan (2.1145ms)
+✔ write receipt loss requires reconciliation after reload (20.2102ms)
+✔ approval errors fail closed and record a checkpoint (7.1526ms)
+✔ provider response loss retains the failure and needs verification (9.5015ms)
+✔ T18 regression: a host lease/approval cannot authorize unsafe Sheets append (1.1845ms)
+✔ T19 regression: atomic unique addSheet/updateCells allows exactly one business effect (7.6406ms)
+✔ reject a mixed batch that updates an existing sheet after creating another (0.5445ms)
+✔ Plan cannot assert sinkAtomic to bypass reviewed host binding (6.7515ms)
+✔ Skill execution requires native output and independent acceptance (47.9966ms)
+✔ an interrupted model request retains the selected Skill revision and cannot resume another task (7.4076ms)
+✔ unknown capabilities, uncovered actions, and cyclic dependencies stop before dispatch (9.1598ms)
+✔ predecessor data is materialized before dispatch; transient read retries use the same resource (24.4025ms)
+✔ re-verifies the sink on completion and restart without repeating the tool (1.3054ms)
+✔ explicit reference receipts preserve the selected rule across model interruption (79.4781ms)
+{"blocked":{"first":"BLOCKED","threw":false,"savedA":"SUCCESS","savedB":null,"pending":["b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":1,"b":2,"c":1},"writes":1,"checks":1,"selects":1},"thrown":{"first":"BLOCKED","threw":false,"savedA":"SUCCESS","savedB":null,"pending":["b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":1,"b":2,"c":1},"writes":1,"checks":1,"selects":1},"dependentWriteDuringFailure":0,"assertionGroups":7}
+✔ partial native results survive interrupted sibling and resume (101.9331ms)
+﹣ real processes: exclusive lock, SIGKILL release and interrupted atomic rename (8.6137ms) # SKIP
+﹣ real processes: completed read survives, committed write reconciles without replay (5.9171ms) # SKIP
+﹣ corrupt checkpoint and wrong task fail closed; released save callback cannot write (0.739ms) # SKIP
+✔ portable host resumes a previously pinned Skill without redispatching its upstream tool (46.6639ms)
+✔ portable host does not accept task text as write authorization (7.7341ms)
+✔ portable resume refuses pending writes without checkpoint and permits read-only re-verification (26.3195ms)
+{"before":{"status":"FAILED","completed":2,"peak":3,"calls":4,"order":["r0","r3"]},"after":{"status":"COMPLETED_UNVERIFIED","completed":5,"peak":1,"calls":5,"order":["r0","r1","r2","r3","final"]},"two":{"status":"COMPLETED_UNVERIFIED","completed":5,"peak":2,"calls":5,"order":["r0","r1","r2","r3","final"]},"default":{"status":"COMPLETED_UNVERIFIED","completed":5,"peak":3,"calls":5,"order":["r0","r1","r2","r3","final"]},"assertions":12}
+✔ trusted read batch capacity, compatibility, and write gate (59.5591ms)
+✔ ATS text envelope is decoded strictly without inventing freshness (10.948ms)
+✔ ATS independent detail must bind identity, duties, location and application fields (8.0551ms)
+✔ missing production connectors and unscoped writes fail closed (22.1014ms)
+﹣ Linux persistent recruitment wrapper resumes checkpointed reads and repeats only independent verification (0.372ms) # SKIP
+✔ rejects unsafe coordinate, operation ID and formula before any provider call (20.1883ms)
+✔ changed formula precondition prevents every write (8.178ms)
+✔ exclusive resource scope comes only from trusted host configuration (1.625ms)
+✔ model-derived arithmetic repair stays within one pinned operation on one observed cell (15.6011ms)
+✔ radar creation requires a verified predecessor and uses a single scoped provider batch (40.4946ms)
+PASS legacy positive path
+PASS strict correct receipt
+PASS strict blocks irrelevant evidence
+PASS selector cannot replace frozen criterion
+PASS selector cannot mutate original contract
+PASS checker errors fail closed
+PASS checker empty evidence fails closed
+PASS duplicate criteria rejected before tools
+PASS missing checker rejected
+PASS strict resume rejects removed governance
+PASS strict resume rejects changed baseline
+PASS strict resume rejects substituted acceptance
+PASS resume rechecks evidence without replay
+PASS actual persisted checkpoint retains contract
+PASS read-only contract rejects even authorized unrelated write
+PASS exact separately scoped static write is permitted
+PASS write scope never substitutes for host authorization
+PASS changed destination rejected before write
+PASS changed payload rejected before write
+PASS unresolved references forbidden in approved write scope
+PASS resume cannot substitute previously scoped write
+PASS approved write cannot be silently dropped
+22 passed
+✔ skills\loop\router_v2\tests\test_strict_governance.js (648.9203ms)
+{"initial":"BLOCKED","final":"VERIFIED","calls":{"scan":1,"revise":2,"decide":1},"reads":{"rules":1,"prs":1},"peak":1,"checks":1,"writes":0,"output":{"scan":[{"number":1,"missing":1,"failed":0,"unknown":0},{"number":2,"missing":0,"failed":0,"unknown":0}],"revision":["RECHECK","NO_OBSERVED_CHANGE"],"queue":170,"retirement":"HOLD"}}
+✔ combined governance, capacity, recovery, and decision evidence (58.9535ms)
+✔ executes and verifies a dependent read plan without Node modules (118.3178ms)
+✔ rejects write adapters and steps beyond the approved read scope (33.834ms)
+✔ scoped create, repeat, and conflicting payload never produce second write (39.5438ms)
+✔ uncertain response after successful create is reconciled without replay (22.7029ms)
+✔ uncertain response before create remains unknown without replay (31.7128ms)
+✔ authorization, public consent and selection mismatch block writes (16.2082ms)
+✔ recover exact branch HEAD while commit search index is empty (25.4163ms)
+✔ recoverOnly never creates an absent task (24.0283ms)
+✔ read isolation: normal (26.2942ms)
+✔ read isolation: permanent (30.8108ms)
+✔ read isolation: 503 (24.1626ms)
+✔ read isolation: reject (16.9555ms)
+✔ read isolation: hang (59.1483ms)
+✔ read isolation: late (45.9358ms)
+✔ read isolation: late-reject (44.6001ms)
+✔ deadline option requires valid host timer support (74.9409ms)
+✔ mixed read/write failure still halts before write (18.0531ms)
+ℹ tests 80
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 5
+ℹ todo 0
+ℹ duration_ms 1427.9021

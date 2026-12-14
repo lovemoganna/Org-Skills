@@ -1,0 +1,1 @@
+create table accounts(name text);insert into accounts values('P'),('Q');create table feed(id text,acct text,amt integer);insert into feed values('x','P',50),('y','P',50),('x','P',50),('z','P',-20),('r','Q',900),('r','P',900);

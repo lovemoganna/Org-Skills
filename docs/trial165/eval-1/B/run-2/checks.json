@@ -1,0 +1,28 @@
+{
+  "sql": [
+    [
+      "P",
+      80
+    ],
+    [
+      "Q",
+      0
+    ]
+  ],
+  "extra_sql": [
+    [
+      "P",
+      72
+    ],
+    [
+      "Q",
+      0
+    ]
+  ],
+  "guard_errors": [],
+  "done": "abc",
+  "before": "初判可放行，70+25=95≤100，余量5。仅模拟，不执行交易。",
+  "approve": false,
+  "digest": true,
+  "length": 73
+}

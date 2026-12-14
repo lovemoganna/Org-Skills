@@ -1,0 +1,21 @@
+'007' True
+'0' True
+'1234567890' True
+'' False
+'\uff11\uff12' False
+'\xb2' False
+'1\n' False
+' 1' False
+'1 ' False
+'+1' False
+'-1' False
+'1.0' False
+'1a' False
+'\u0663' False
+1 False
+None False
+b'7' False
+[] False
+{} False
+True False
+20/20 passed

@@ -1,0 +1,11 @@
+{
+  "summary": {
+    "passed": 11,
+    "failed": 1,
+    "total": 12,
+    "pass_rate": 0.9166666666666666
+  },
+  "failures": [
+    11
+  ]
+}

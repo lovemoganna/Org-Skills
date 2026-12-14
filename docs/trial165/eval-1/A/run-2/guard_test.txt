@@ -1,0 +1,20 @@
+'0' expected True got True
+'007' expected True got True
+'1234567890' expected True got True
+'' expected False got False
+'\uff11\uff12' expected False got False
+'\u0663' expected False got False
+'\xb2' expected False got False
+'+2' expected False got False
+'-3' expected False got False
+'1.2' expected False got False
+'2a' expected False got False
+' 1' expected False got False
+'1\n' expected False got False
+None expected False got False
+42 expected False got False
+True expected False got False
+b'123' expected False got False
+[] expected False got False
+{} expected False got False
+19 cases, 0 failures
