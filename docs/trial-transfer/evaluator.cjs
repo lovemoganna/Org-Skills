@@ -6,11 +6,11 @@ function generate(seed,stage){
   let s=(seed^(stage*2654435761))>>>0;
   function next(n){s=(Math.imul(s,1664525)+1013904223)>>>0;return Math.floor(s/4294967296*n);}
   function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=next(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
-  const ids=shuffle(Array.from({length:12},(_,i)=>"entity-"+(10000+seed%10000)+"-"+i));
+  const ids=shuffle(Array.from({length:12},(_,i)=>"entity-"+(next(900000000)+100000000)+"-"+i));
   const [a,b,c,d,e,f,g,h,i,j,k,l]=ids;
   const limit=30+next(40),rows=[],accepted=[],excluded=[],conflicted=new Set(),net=Object.fromEntries(ids.map(x=>[x,0]));
   let serial=0;
-  const event=()=> "ev-"+seed+"-"+stage+"-"+(++serial);
+  const event=()=> "ev-"+(next(900000000)+100000000)+"-"+(++serial);
   const record=(event,entity,delta,rev)=>({event,entity,delta,rev});
   function add(entity,delta,{duplicate=false,stale=false,rev=1}={}){
     const id=event(),r=record(id,entity,delta,rev);
