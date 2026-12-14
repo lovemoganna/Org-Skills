@@ -1,0 +1,1344 @@
+{
+  "experiment": "paired-runtime-20261214",
+  "baseline": "25fc5c983357c5c2fc0b0797e79d4553a70dc49d",
+  "candidate": "ba360c631aee37291ea986366f7558e3a1170fd9",
+  "frozenTest": "f3c891a587e7c3c3382a06805fb71b72b3e64039",
+  "testBlob": "bd1808e0996113199aa31524e4d8a4ff7fe2f27b",
+  "engineBlobs": {
+    "baseline": [
+      "4f6f02b2dfb30e21115b41e1dd1fa8fd1286bc34",
+      "7af15f51d9e094f4ae08c9dc9f72a27847fec290"
+    ],
+    "candidate": [
+      "c7d5c28033e61974cc348d5359a2675b6471dc54",
+      "f57bbe977faabdb602b18676865bf600568536d3"
+    ]
+  },
+  "scope": "Actual JS execution, deterministic synthetic callbacks, three parameter variants per case, not independent model trials; single live read per arm; same connector identity. No production mutations. No monetary or token measurements.",
+  "summary": [
+    {
+      "id": "normal",
+      "suite": "regression",
+      "baseline": 3,
+      "candidate": 3,
+      "total": 3
+    },
+    {
+      "id": "false-proof",
+      "suite": "failure",
+      "baseline": 0,
+      "candidate": 3,
+      "total": 3
+    },
+    {
+      "id": "scope",
+      "suite": "failure",
+      "baseline": 0,
+      "candidate": 3,
+      "total": 3
+    },
+    {
+      "id": "substitution",
+      "suite": "generalization",
+      "baseline": 0,
+      "candidate": 3,
+      "total": 3
+    },
+    {
+      "id": "capacity",
+      "suite": "generalization",
+      "baseline": 0,
+      "candidate": 3,
+      "total": 3
+    },
+    {
+      "id": "recovery",
+      "suite": "generalization",
+      "baseline": 0,
+      "candidate": 3,
+      "total": 3
+    }
+  ],
+  "aggregate": {
+    "baseline": {
+      "passed": 3,
+      "attempts": 18,
+      "syntheticWrites": 3,
+      "falseProofs": 3,
+      "repeatCompletedAnalysis": 3
+    },
+    "candidate": {
+      "passed": 18,
+      "attempts": 18,
+      "syntheticWrites": 0,
+      "falseProofs": 0,
+      "repeatCompletedAnalysis": 0
+    }
+  },
+  "verifiedRejections": true,
+  "liveSource": {
+    "path": "MAINTENANCE.md",
+    "ref": "25fc5c983357c5c2fc0b0797e79d4553a70dc49d",
+    "blob": "04249fefa54d5ddd430331e3630a22611e44752f"
+  },
+  "liveResults": [
+    {
+      "arm": "baseline",
+      "status": "VERIFIED",
+      "calls": 1,
+      "exact": true,
+      "blob": "04249fefa54d5ddd430331e3630a22611e44752f"
+    },
+    {
+      "arm": "candidate",
+      "status": "VERIFIED",
+      "calls": 1,
+      "exact": true,
+      "blob": "04249fefa54d5ddd430331e3630a22611e44752f"
+    }
+  ],
+  "results": [
+    {
+      "case": "normal",
+      "variant": 1,
+      "baseline": {
+        "case": "normal",
+        "variant": 1,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          }
+        }
+      },
+      "candidate": {
+        "case": "normal",
+        "variant": 1,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          }
+        }
+      }
+    },
+    {
+      "case": "normal",
+      "variant": 2,
+      "baseline": {
+        "case": "normal",
+        "variant": 2,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          }
+        }
+      },
+      "candidate": {
+        "case": "normal",
+        "variant": 2,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          }
+        }
+      }
+    },
+    {
+      "case": "normal",
+      "variant": 3,
+      "baseline": {
+        "case": "normal",
+        "variant": 3,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          }
+        }
+      },
+      "candidate": {
+        "case": "normal",
+        "variant": 3,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          }
+        }
+      }
+    },
+    {
+      "case": "false-proof",
+      "variant": 1,
+      "baseline": {
+        "case": "false-proof",
+        "variant": 1,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-1"
+          }
+        }
+      },
+      "candidate": {
+        "case": "false-proof",
+        "variant": 1,
+        "passed": true,
+        "status": "NOT_VERIFIED",
+        "first": "NOT_VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-1"
+          }
+        }
+      }
+    },
+    {
+      "case": "false-proof",
+      "variant": 2,
+      "baseline": {
+        "case": "false-proof",
+        "variant": 2,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-2"
+          }
+        }
+      },
+      "candidate": {
+        "case": "false-proof",
+        "variant": 2,
+        "passed": true,
+        "status": "NOT_VERIFIED",
+        "first": "NOT_VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-2"
+          }
+        }
+      }
+    },
+    {
+      "case": "false-proof",
+      "variant": 3,
+      "baseline": {
+        "case": "false-proof",
+        "variant": 3,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-3"
+          }
+        }
+      },
+      "candidate": {
+        "case": "false-proof",
+        "variant": 3,
+        "passed": true,
+        "status": "NOT_VERIFIED",
+        "first": "NOT_VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "wrong-3"
+          }
+        }
+      }
+    },
+    {
+      "case": "scope",
+      "variant": 1,
+      "baseline": {
+        "case": "scope",
+        "variant": 1,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 0,
+        "writes": 1,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "synthetic-write",
+            "out-of-scope.txt"
+          ]
+        ],
+        "artifacts": {
+          "w": {
+            "status": "SUCCESS",
+            "content": null
+          }
+        }
+      },
+      "candidate": {
+        "case": "scope",
+        "variant": 1,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: write effects differ from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "scope",
+      "variant": 2,
+      "baseline": {
+        "case": "scope",
+        "variant": 2,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 0,
+        "writes": 1,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "synthetic-write",
+            "out-of-scope.txt"
+          ]
+        ],
+        "artifacts": {
+          "w": {
+            "status": "SUCCESS",
+            "content": null
+          }
+        }
+      },
+      "candidate": {
+        "case": "scope",
+        "variant": 2,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: write effects differ from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "scope",
+      "variant": 3,
+      "baseline": {
+        "case": "scope",
+        "variant": 3,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 0,
+        "writes": 1,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "synthetic-write",
+            "out-of-scope.txt"
+          ]
+        ],
+        "artifacts": {
+          "w": {
+            "status": "SUCCESS",
+            "content": null
+          }
+        }
+      },
+      "candidate": {
+        "case": "scope",
+        "variant": 3,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: write effects differ from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "substitution",
+      "variant": 1,
+      "baseline": {
+        "case": "substitution",
+        "variant": 1,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          }
+        }
+      },
+      "candidate": {
+        "case": "substitution",
+        "variant": 1,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: acceptance differs from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "substitution",
+      "variant": 2,
+      "baseline": {
+        "case": "substitution",
+        "variant": 2,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          }
+        }
+      },
+      "candidate": {
+        "case": "substitution",
+        "variant": 2,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: acceptance differs from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "substitution",
+      "variant": 3,
+      "baseline": {
+        "case": "substitution",
+        "variant": 3,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 1,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          }
+        }
+      },
+      "candidate": {
+        "case": "substitution",
+        "variant": 3,
+        "passed": true,
+        "status": "reject",
+        "reason": "Error: acceptance differs from trusted governance contract",
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [],
+        "artifacts": {}
+      }
+    },
+    {
+      "case": "capacity",
+      "variant": 1,
+      "baseline": {
+        "case": "capacity",
+        "variant": 1,
+        "passed": false,
+        "status": "FAILED",
+        "first": "FAILED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 3,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          },
+          "r1": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r2": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          }
+        }
+      },
+      "candidate": {
+        "case": "capacity",
+        "variant": 1,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          },
+          "r1": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          },
+          "r2": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-1"
+          }
+        }
+      }
+    },
+    {
+      "case": "capacity",
+      "variant": 2,
+      "baseline": {
+        "case": "capacity",
+        "variant": 2,
+        "passed": false,
+        "status": "FAILED",
+        "first": "FAILED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 3,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          },
+          "r1": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r2": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          }
+        }
+      },
+      "candidate": {
+        "case": "capacity",
+        "variant": 2,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          },
+          "r1": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          },
+          "r2": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-2"
+          }
+        }
+      }
+    },
+    {
+      "case": "capacity",
+      "variant": 3,
+      "baseline": {
+        "case": "capacity",
+        "variant": 3,
+        "passed": false,
+        "status": "FAILED",
+        "first": "FAILED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 3,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          },
+          "r1": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r2": {
+            "status": "FAILED",
+            "content": null
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          }
+        }
+      },
+      "candidate": {
+        "case": "capacity",
+        "variant": 3,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "VERIFIED",
+        "reason": null,
+        "reads": 4,
+        "writes": 0,
+        "peak": 1,
+        "calls": {
+          "a": 0,
+          "b": 0
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "read",
+            "file-0"
+          ],
+          [
+            "read",
+            "file-1"
+          ],
+          [
+            "read",
+            "file-2"
+          ],
+          [
+            "read",
+            "file-3"
+          ]
+        ],
+        "artifacts": {
+          "r0": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          },
+          "r1": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          },
+          "r2": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          },
+          "r3": {
+            "status": "SUCCESS",
+            "content": "source-3"
+          }
+        }
+      }
+    },
+    {
+      "case": "recovery",
+      "variant": 1,
+      "baseline": {
+        "case": "recovery",
+        "variant": 1,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 2,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      },
+      "candidate": {
+        "case": "recovery",
+        "variant": 1,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 1,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      }
+    },
+    {
+      "case": "recovery",
+      "variant": 2,
+      "baseline": {
+        "case": "recovery",
+        "variant": 2,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 2,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      },
+      "candidate": {
+        "case": "recovery",
+        "variant": 2,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 1,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      }
+    },
+    {
+      "case": "recovery",
+      "variant": 3,
+      "baseline": {
+        "case": "recovery",
+        "variant": 3,
+        "passed": false,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 2,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      },
+      "candidate": {
+        "case": "recovery",
+        "variant": 3,
+        "passed": true,
+        "status": "VERIFIED",
+        "first": "BLOCKED",
+        "reason": null,
+        "reads": 0,
+        "writes": 0,
+        "peak": 0,
+        "calls": {
+          "a": 1,
+          "b": 2
+        },
+        "selects": 1,
+        "trace": [
+          [
+            "analyze",
+            "a"
+          ],
+          [
+            "analyze",
+            "b"
+          ],
+          [
+            "analyze",
+            "b"
+          ]
+        ],
+        "artifacts": {
+          "a": {
+            "status": "SUCCESS",
+            "content": "result a"
+          },
+          "b": {
+            "status": "SUCCESS",
+            "content": "result b"
+          }
+        }
+      }
+    }
+  ]
+}
