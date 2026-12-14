@@ -5,7 +5,7 @@ const {naturalHost} = require("./natural_host");
 
 function portableLegion({
   tools = {}, catalog = [], select, analyze, verify, readSkill, capabilityInfo,
-  checkpoint, approvedAdapters, authorizeWrite, verifyWrite, governance
+  checkpoint, approvedAdapters, authorizeWrite, verifyWrite, governance, readBatchSize
 }) {
   if (typeof select !== "function") throw Error("host must provide a selector");
   if (!Array.isArray(catalog)) throw Error("host must provide a Skill catalog array");
@@ -25,7 +25,7 @@ function portableLegion({
     return instructions;
   };
 
-  const engine = legionHost(tools,{checkpoint,approvedAdapters,authorizeWrite,verifyWrite});
+  const engine = legionHost(tools,{checkpoint,approvedAdapters,authorizeWrite,verifyWrite,readBatchSize});
   return naturalHost(engine,{
     catalog:pinnedCatalog, select, analyze, verify, readSkill:loadPinnedSkill, capabilityInfo, governance
   });

@@ -127,7 +127,7 @@ function workLegion(tools, config) {
       if (owned && await owned.authorizeWrite(request)) return owned.verifyWrite(request);
       return config.verifyWrite ? config.verifyWrite(request) : {confirmed:false};
     };
-    const legion = host(runtimeTools,{approvedAdapters:adapters,authorizeWrite,verifyWrite,checkpoint});
+    const legion = host(runtimeTools,{approvedAdapters:adapters,authorizeWrite,verifyWrite,checkpoint,readBatchSize:config.readBatchSize});
     const native = kind => async payload => {
       if (!config.onNativeRequest) return call("native_mailbox.py",["request",session,kind],payload);
       const {id} = await call("native_mailbox.py",["issue",session,kind],payload);
@@ -138,7 +138,7 @@ function workLegion(tools, config) {
       catalog, select:config.select || native("select"),
       analyze:config.analyze || native("analyze"), verify:config.verify || native("verify"),
       readSkill:item => call("work_session.py",["skill",item.path,item.source_sha256]),
-      capabilityInfo:info
+      capabilityInfo:info, governance:config.governance
     }).run(task,{state:saved.state || undefined,id:config.id});
   }};
 }

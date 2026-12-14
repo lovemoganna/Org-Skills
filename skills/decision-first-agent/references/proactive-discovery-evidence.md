@@ -1,0 +1,23 @@
+# Proactive problem discovery: candidate evidence
+
+- Scope: delegated read-only release-readiness audit, not a universal autonomous monitor.
+- Source: https://api.github.com/repos/lovemoganna/Org-Skills/rules/branches/main; fixed open PR heads from GitHub. Required checks pinned to GitHub Actions integration 15368.
+- Method: run actual candidate JS on retrieved full check-run JSON; reject wrong revision, incomplete or ambiguous data; group shared missing checks. Self-test: PASS: 8 assertions, 9 distinct PR fixtures.
+- Result: 14 pinned heads read, 13 missing the same three required checks, 1 has all three successful. Missing head checks are not test failures and do not by themselves establish mergeability (merge commit checks may differ). All 14 were drafts when read. No changes to main or those PRs. Suggested next action: review common workflow dependency before touching individual branches; do not disable protection to bypass it.
+- Source snapshots:
+- #162 https://api.github.com/repos/lovemoganna/Org-Skills/commits/4837460917c767592fc2135ed664fd24f2988f93/check-runs
+- #161 https://api.github.com/repos/lovemoganna/Org-Skills/commits/13b6adc0e7ba2b05af63e6af87b144373dc0d07a/check-runs
+- #163 https://api.github.com/repos/lovemoganna/Org-Skills/commits/e733f6bccb4b2b950ffee86b9a49205ac17093cc/check-runs
+- #149 https://api.github.com/repos/lovemoganna/Org-Skills/commits/af53a0fc21c87424b2de99b375d3cad273bb5077/check-runs
+- #160 https://api.github.com/repos/lovemoganna/Org-Skills/commits/2b10ed33616e0cb03920ae2eaebdb089811de2e9/check-runs
+- #159 https://api.github.com/repos/lovemoganna/Org-Skills/commits/eb511716c017e4d1922254bd64804d59cbbc9fce/check-runs
+- #134 https://api.github.com/repos/lovemoganna/Org-Skills/commits/25bf0c29233fa1cfde67ebfe05f114198f57661e/check-runs
+- #158 https://api.github.com/repos/lovemoganna/Org-Skills/commits/71e915febdf842a564859bad9edc06bf39e3887b/check-runs
+- #157 https://api.github.com/repos/lovemoganna/Org-Skills/commits/ed1f9d466ebfda1e9b0090f0ee119bc409ae74d6/check-runs
+- #151 https://api.github.com/repos/lovemoganna/Org-Skills/commits/64c792028749781c2983bb2ff012af231a961d51/check-runs
+- #138 https://api.github.com/repos/lovemoganna/Org-Skills/commits/74426ba8f7d082d363886289b273dbb225acd69b/check-runs
+- #143 https://api.github.com/repos/lovemoganna/Org-Skills/commits/ab0ac4574536154bd324024233a965a629b0cf63/check-runs
+- #156 https://api.github.com/repos/lovemoganna/Org-Skills/commits/f83470e4b8d03ee0a3f447bbee5b8756ef77a363/check-runs
+- #148 https://api.github.com/repos/lovemoganna/Org-Skills/commits/ed33da02994ea13644a0f018247cf9e10ee67e30/check-runs
+- Reference: https://sre.google/sre-book/monitoring-distributed-systems (actionable signal vs cause; adapted only).
+- Limitation: one real repository scenario, synthetic unit assertions, no independent model A/B, no continuous deployment, no permission isolation proof. Candidate only; stable baseline 25fc5c983357c5c2fc0b0797e79d4553a70dc49d. Rollback: retain main, discard candidate branch.
