@@ -1,0 +1,4 @@
+{"tag":"B","mode":"blocked","result":{"first":"BLOCKED","threw":false,"savedA":null,"savedB":null,"pending":["a","b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":2,"b":2,"c":1},"writes":1,"checks":1,"selects":1}}
+{"tag":"B","mode":"throw","result":{"first":"THREW","threw":true,"savedA":null,"savedB":null,"pending":["a","b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":2,"b":2,"c":1},"writes":1,"checks":1,"selects":1}}
+{"tag":"C","mode":"blocked","result":{"first":"BLOCKED","threw":false,"savedA":"SUCCESS","savedB":null,"pending":["b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":1,"b":2,"c":1},"writes":1,"checks":1,"selects":1}}
+{"tag":"C","mode":"throw","result":{"first":"BLOCKED","threw":false,"savedA":"SUCCESS","savedB":null,"pending":["b"],"writesBeforeResume":0,"final":"VERIFIED","calls":{"a":1,"b":2,"c":1},"writes":1,"checks":1,"selects":1}}
