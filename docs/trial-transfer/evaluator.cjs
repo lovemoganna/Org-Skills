@@ -27,8 +27,9 @@ function generate(seed,stage){
   add(a,limit+8,{duplicate:true,stale:stage===3,rev:2});add(a,-9);
   add(b,limit+1);add(c,limit);add(d,limit+5);add(d,-5,{duplicate:true});
   conflict(e,f,limit+2);add(e,limit+12);add(g,0);add(h,-3);add(i,limit-1,{duplicate:true});
-  add(j,limit+3);conflict(j,k,3);add(k,2); // l intentionally has no event.
-  for(let z=0;z<24;z++)add(ids[next(ids.length-1)],next(31)-15,{duplicate:next(3)===0,stale:stage===3&&next(3)===0,rev:3});
+  add(j,limit+3);conflict(j,k,3);add(k,2);conflict(i,i,7); // Same-entity amount conflict. l has no accepted event.
+  if(stage===3){const id=event();rows.push(record(id,l,99,1),record(id,b,0,2));accepted.push(id);} // Stale ownership must not mark l for REVIEW.
+  for(let z=0;z<24;z++)add([a,e,f,i,j,k][next(6)],next(31)-15,{duplicate:next(3)===0,stale:stage===3&&next(3)===0,rev:3});
   const version=stage===3?"v2":"v1";
   const expected={policy:version,accepted:sort(accepted),excluded:sort(excluded),
     decisions:ids.map(entity=>({entity,net:net[entity],action:conflicted.has(entity)?"REVIEW":net[entity]>limit?"HOLD":"CLEAR"})).sort((x,y)=>x.entity.localeCompare(y.entity))};
