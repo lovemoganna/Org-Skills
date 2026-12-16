@@ -123,12 +123,75 @@ async function ledgerSelfTest(){
  if(lookup("发布阻塞",facts,4,[a.ledger[0],old]).find(v=>v.id===x.cardId).status!=="APPLICABLE")throw Error("old definition");n++;
  return {passed:n};
 }
-module.exports={cards,lookup,selfTest,recordObservation,ledgerSelfTest};
+// Narrow release-audit adapter. No automatic writes or authorization.
+function checkedComparison(x,base,head){
+ const hash=s=>typeof s==="string"&&/^[0-9a-f]{40}$/.test(s);
+ if(!hash(base)||!hash(head)||!x||x.base!==base||x.head!==head||!hash(x.common)||
+ !Number.isSafeInteger(x.behind)||x.behind<0||!Number.isSafeInteger(x.ahead)||x.ahead<0||
+ x.complete!==true||!Array.isArray(x.paths)||x.paths.some(p=>typeof p!=="string"||!p.trim())||
+ new Set(x.paths).size!==x.paths.length)throw Error("incomplete or mismatched comparison");
+ if((x.behind===0)!==(x.common===base))throw Error("inconsistent common ancestor");
+ return {base,head,common:x.common,behind:x.behind,ahead:x.ahead,paths:[...x.paths].sort()};
+}
+async function runReleaseExperience({repository,main,head,ledger,readPrimary,readIndependent}){
+ validateLedger(ledger);
+ if(typeof repository!=="string"||repository.split("/").length!==2||repository.split("/").some(x=>!/^[-\w.]+$/.test(x))||
+ typeof readPrimary!=="function"||typeof readIndependent!=="function"||
+ !/^[0-9a-f]{40}$/.test(main)||!/^[0-9a-f]{40}$/.test(head))throw Error("invalid release audit");
+ const query="发布阻塞 检查 版本";
+ const recalled=lookup(query,{},7,ledger).map(x=>({id:x.id,status:x.status,observations:x.observationCount}));
+ async function read(reader){
+  const relation=checkedComparison(await reader(main,head),main,head);
+  if(relation.behind===0)return {relation,overlap:[]};
+  const [left,right]=await Promise.all([reader(relation.common,main),reader(relation.common,head)]);
+  const a=checkedComparison(left,relation.common,main),b=checkedComparison(right,relation.common,head);
+  if(a.behind!==0||b.behind!==0||a.ahead!==relation.behind||b.ahead!==relation.ahead||
+  !same(b.paths,relation.paths))throw Error("comparison history mismatch");
+  const paths=new Set(b.paths);
+  return {relation,overlap:a.paths.filter(p=>paths.has(p))};
+ }
+ const observed=await read(readPrimary);
+ const facts={base_in_head_history:observed.relation.behind===0,overlapping_changed_paths:observed.overlap.length>0};
+ const independent=await read(readIndependent);
+ if(!same(observed,independent))throw Error("independent evidence disagrees");
+ const hit=lookup(query,facts,7,ledger).find(x=>x.id==="diverged-release");
+ if(hit?.status!=="APPLICABLE")return {status:"NO_OBSERVATION",recalled,facts,lookup:lookup(query,facts,7,ledger),ledger};
+ const locator="https://github.com/"+repository+"/compare/"+main+"..."+head;
+ const input={cardId:hit.id,scope:"applicability",verdict:"confirmed",facts,source:{ref:main,locator},
+ finding:"Pinned comparisons: common ancestor "+observed.relation.common+"; candidate behind "+observed.relation.behind+
+ ", ahead "+observed.relation.ahead+"; overlap: "+observed.overlap.join(", ")+". Applicability checked, no merge or effectiveness claim."};
+ const result=await recordObservation(ledger,input,async e=>same(e.facts,facts)&&e.cardId===input.cardId&&e.scope===input.scope&&e.verdict===input.verdict&&e.source.ref===main&&e.source.locator===locator&&e.finding===input.finding&&same(observed,independent));
+ return {status:result.status,recalled,facts,lookup:lookup(query,facts,7,result.ledger),evidence:observed,ledger:result.ledger};
+}
+async function releaseSelfTest(){
+ const b="1".repeat(40),m="2".repeat(40),h="3".repeat(40),repository="example/test";
+ const primary=async (base,head)=>base===m&&head===h?{base,head,common:b,behind:2,ahead:1,complete:true,paths:["x"]}:
+ base===b&&head===m?{base,head,common:b,behind:0,ahead:2,complete:true,paths:["x","y"]}:
+ base===b&&head===h?{base,head,common:b,behind:0,ahead:1,complete:true,paths:["x"]}:null;
+ const args={repository,main:m,head:h,ledger:[],readPrimary:primary,readIndependent:primary};
+ let n=0;
+ const a=await runReleaseExperience(args);
+ if(a.status!=="APPENDED"||a.ledger.length!==1||a.recalled.find(x=>x.id==="diverged-release").status!=="CHECK")throw Error("release append");n++;
+ const restored=JSON.parse(JSON.stringify(a.ledger)),d=await runReleaseExperience({...args,ledger:restored});
+ if(d.status!=="DUPLICATE"||d.ledger.length!==1||d.recalled.find(x=>x.id==="diverged-release").observations!==1)throw Error("release replay");n++;
+ const linear=async (base,head)=>({base,head,common:base,behind:0,ahead:1,complete:true,paths:[]});
+ const skip=await runReleaseExperience({...args,ledger:restored,readPrimary:linear,readIndependent:linear});
+ if(skip.status!=="NO_OBSERVATION"||skip.ledger.length!==1)throw Error("no forced learning");n++;
+ async function reject(fn){let caught=false;try{await fn()}catch{caught=true}if(!caught)throw Error("expected rejection");n++}
+ await reject(()=>runReleaseExperience({...args,readPrimary:async(b,h)=>({...await primary(b,h),complete:false})}));
+ await reject(()=>runReleaseExperience({...args,readIndependent:async(b,h)=>({...await primary(b,h),head:"4".repeat(40)})}));
+ await reject(()=>runReleaseExperience({...args,readIndependent:async(b,h)=>({...await primary(b,h),paths:["z"]})}));
+ await reject(()=>runReleaseExperience({...args,readIndependent:async()=>{throw Error("provider")}}));
+ return {passed:n};
+}
+module.exports={cards,lookup,selfTest,recordObservation,ledgerSelfTest,runReleaseExperience,releaseSelfTest};
 if(typeof require!=="undefined"&&require.main===module){
  const fs=require("node:fs");
- if(process.argv[2]==="--self-test")ledgerSelfTest().then(ledger=>console.log(JSON.stringify({lookup:selfTest(),ledger}))).catch(e=>{console.error(e);process.exitCode=1});
+ if(process.argv[2]==="--self-test")Promise.all([ledgerSelfTest(),releaseSelfTest()]).then(([ledger,release])=>console.log(JSON.stringify({lookup:selfTest(),ledger,release}))).catch(e=>{console.error(e);process.exitCode=1});
  else {const x=JSON.parse(fs.readFileSync(0,"utf8"));const ledger=JSON.parse(fs.readFileSync(require("node:path").join(__dirname,"experience-observations.json"),"utf8"));console.log(JSON.stringify(lookup(x.query,x.facts,x.limit??4,ledger),null,2))}
 }
 
 // Live observed pilot evidence (read-only; no merge or production change):
 // {"scope":"actual GitHub state; deterministic lookup, not independent model A/B","base":"25fc5c983357c5c2fc0b0797e79d4553a70dc49d","main":"15577713596a808e27fbab0896ce7e98399d563a","candidate":"ba360c631aee37291ea986366f7558e3a1170fd9","behind":13,"ahead":14,"overlap":[".github/workflows/legion-contract.yml",".github/workflows/skill-router-v2-candidate.yml",".github/workflows/skills-regression.yml","skills/skill-router/SKILL.md"],"facts":{"required_checks_missing":false,"required_checks_success":true,"pr_review_record_missing":true,"base_in_head_history":false,"overlapping_changed_paths":true},"old":[{"id":"independent-review","status":"APPLICABLE"},{"id":"missing-checks","status":"REJECT"}],"new":[{"id":"diverged-release","status":"APPLICABLE"},{"id":"independent-review","status":"REJECT"},{"id":"missing-checks","status":"REJECT"}],"tests":{"passed":18}}
+
+// Scoped actual #164 audit (not autonomous model evaluation): {"test":{"lookup":{"passed":18},"ledger":{"passed":11},"release":{"passed":7}},"live":{"status":"APPENDED","reads":3,"independentReads":3,"overlap":[".github/workflows/legion-contract.yml",".github/workflows/skill-router-v2-candidate.yml",".github/workflows/skills-regression.yml"],"previousRecords":1,"nextRecords":2,"recalled":[{"id":"diverged-release","status":"CHECK","observations":1},{"id":"independent-review","status":"CHECK","observations":0},{"id":"missing-checks","status":"CHECK","observations":0}],"selected":["diverged-release"]}}
