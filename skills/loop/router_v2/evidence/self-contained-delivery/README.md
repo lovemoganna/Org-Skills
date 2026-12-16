@@ -1,6 +1,8 @@
 # 自明性交付｜候选回归用例
 
-状态：规则候选；真实跨模型 A/B、独立读者验收待执行。本文件不记录虚构的运行结果。
+[隔离 A/B 与匿名复述评审](native-ab-20261215.md)已完成。两个模型各测 8 题，基线通过 14/16，候选首次通过 15/16。修复逐字引用规则后，仅复测失败的 S06，沿用其余通过项，合计 16/16。结果支持局部改进，未测真人追问次数，也未证明跨模型稳定提升。
+
+[实验时冻结的用例原文](https://github.com/lovemoganna/Org-Skills/blob/0369bfd78da9a9b804d333e0df077bb2cf55e225/skills/loop/router_v2/evidence/self-contained-delivery/README.md)与下表一致。
 
 ## 对照设计
 
