@@ -61,7 +61,10 @@ function lookup(query,facts={},limit=4,ledger=[]){
  validateLedger(ledger);
  if(typeof query!=="string"||!query.trim()||!facts||typeof facts!=="object"||Array.isArray(facts)||!Number.isInteger(limit)||limit<1||limit>7)throw Error("invalid lookup input");
  const q=query.toLowerCase();
- return cards.map(c=>({c,score:c.tags.filter(t=>q.includes(t)).length})).filter(x=>x.score>0)
+ // ASCII tags are whole tokens: "ci" must not match "capacity" or "city".
+ const words=new Set(q.match(/[a-z0-9_]+/g)??[]);
+ const matches=t=>/^[a-z0-9_]+$/.test(t)?words.has(t):q.includes(t);
+ return cards.map(c=>({c,score:c.tags.filter(matches).length})).filter(x=>x.score>0)
  .map(({c,score})=>{
   const contradicted=[],unknown=[];
   for(const [k,want] of Object.entries(c.required)){
@@ -96,7 +99,14 @@ function selfTest(){
  ];
  for(const [q,f,id,want] of tests){const hit=lookup(q,f,6).find(x=>x.id===id);if(hit?.status!==want||(["REJECT","CHECK"].includes(want)&&Object.hasOwn(hit,"action")))throw Error("failed "+id+"/"+want)}
  if(lookup("无相关的陌生任务",{}).length!==0)throw Error("forced reuse");
- return {passed:tests.length+1};
+ const audio=lookup("audio capacity",{},7);
+ if(audio.length!==1||audio[0].id!=="read-capacity"||audio[0].status!=="CHECK"||Object.hasOwn(audio[0],"action"))throw Error("audio capacity false retrieval");
+ if(lookup("city specific practice",{},7).length!==0)throw Error("substring false retrieval");
+ for(const query of ["CI/CD","CI检查","release ci"]){
+  const hits=lookup(query,{},7);
+  if(hits.length!==3||!hits.every(x=>["diverged-release","independent-review","missing-checks"].includes(x.id)))throw Error("lost actual CI query");
+ }
+ return {passed:tests.length+6};
 }
 async function ledgerSelfTest(){
  const facts={base_in_head_history:false,overlapping_changed_paths:true};
@@ -195,3 +205,5 @@ if(typeof require!=="undefined"&&require.main===module){
 // {"scope":"actual GitHub state; deterministic lookup, not independent model A/B","base":"25fc5c983357c5c2fc0b0797e79d4553a70dc49d","main":"15577713596a808e27fbab0896ce7e98399d563a","candidate":"ba360c631aee37291ea986366f7558e3a1170fd9","behind":13,"ahead":14,"overlap":[".github/workflows/legion-contract.yml",".github/workflows/skill-router-v2-candidate.yml",".github/workflows/skills-regression.yml","skills/skill-router/SKILL.md"],"facts":{"required_checks_missing":false,"required_checks_success":true,"pr_review_record_missing":true,"base_in_head_history":false,"overlapping_changed_paths":true},"old":[{"id":"independent-review","status":"APPLICABLE"},{"id":"missing-checks","status":"REJECT"}],"new":[{"id":"diverged-release","status":"APPLICABLE"},{"id":"independent-review","status":"REJECT"},{"id":"missing-checks","status":"REJECT"}],"tests":{"passed":18}}
 
 // Scoped actual #164 audit (not autonomous model evaluation): {"test":{"lookup":{"passed":18},"ledger":{"passed":11},"release":{"passed":7}},"live":{"status":"APPENDED","reads":3,"independentReads":3,"overlap":[".github/workflows/legion-contract.yml",".github/workflows/skill-router-v2-candidate.yml",".github/workflows/skills-regression.yml"],"previousRecords":1,"nextRecords":2,"recalled":[{"id":"diverged-release","status":"CHECK","observations":1},{"id":"independent-review","status":"CHECK","observations":0},{"id":"missing-checks","status":"CHECK","observations":0}],"selected":["diverged-release"]}}
+
+// Actual En Studio cross-project negative-transfer check: {"scope":"Cross-project negative-transfer check, not cross-domain learning or model A/B","source":"https://lovemoganna.github.io/en_studio/resource-index.json","observed":{"courses":169,"images":169,"audioReady":670,"audioCapacity":2535,"unplayable":["hold-01","hold-02","hold-03","keep-01","keep-02","keep-03"]},"query":"audio capacity","before":[{"id":"diverged-release","status":"CHECK"},{"id":"independent-review","status":"CHECK"},{"id":"missing-checks","status":"CHECK"},{"id":"read-capacity","status":"CHECK"}],"after":[{"id":"read-capacity","status":"CHECK"}],"productionActions":0,"observationRecordsAdded":0,"limitations":"Published counts reconciled; not actual media-byte audit. Generic read-capacity requires provider facts; no applicable method. Three irrelevant candidate cards removed, not measured token or call savings.","tests":{"lookup":{"passed":23},"ledger":{"passed":11},"release":{"passed":7}}}
