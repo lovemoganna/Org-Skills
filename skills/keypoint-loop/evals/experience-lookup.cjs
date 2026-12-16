@@ -12,7 +12,53 @@ const cards=[
  {id:"wrapper-documentation",tags:["文档","接入","参数","wrapper","documentation"],required:{pinned_code_disagrees_with_documentation:true},state:"observed",action:"核对同一版本的入口参数及转发路径，修正文档；代码接入不代表端到端验证。",evidence:source(archive,"skills/loop/router_v2/RESOURCE-SCHEDULING.md")},
  {id:"literal-newline",tags:["文档","换行","markdown","newline"],required:{unexpected_literal_newline:true},state:"candidate",action:"候选：检查字面量转义并复核渲染。历史记录未完成修复后验证。",evidence:source(integration,"skills/keypoint-loop/evals/real-case-smoke-2026-11-10.md")}
 ];
-function lookup(query,facts={},limit=4){
+// Store observations separately from methods. The host owns verification and persistence.
+// A matched observation is not proof of generalization. A counterexample blocks advice,
+// but cannot delete a historical record or silently rewrite a method.
+function canonical(x){
+ if(Array.isArray(x))return "["+x.map(canonical).join(",")+"]";
+ if(x&&typeof x==="object")return "{"+Object.keys(x).sort().map(k=>JSON.stringify(k)+":"+canonical(x[k])).join(",")+"}";
+ return JSON.stringify(x);
+}
+const same=(a,b)=>canonical(a)===canonical(b);
+function eventKey(e){return canonical([e.cardId,e.definition,e.scope,e.source.ref,e.source.locator]);}
+function observationFor(e){
+ const c=cards.find(x=>x.id===e?.cardId);
+ if(!c||!["applicability","outcome"].includes(e.scope)||!["confirmed","contradicted","inconclusive"].includes(e.verdict)||
+    !/^[0-9a-f]{40}$/.test(e.source?.ref??"")||typeof e.source?.locator!=="string"||!e.source.locator.startsWith("https://")||
+    typeof e.finding!=="string"||!e.finding.trim()||e.finding.length>1600||!e.facts||typeof e.facts!=="object"||
+    !Object.entries(c.required).every(([k,v])=>Object.hasOwn(e.facts,k)&&e.facts[k]===v))throw Error("invalid or out-of-scope observation");
+ return {cardId:c.id,definition:canonical(c),scope:e.scope,verdict:e.verdict,
+  facts:Object.fromEntries(Object.keys(c.required).sort().map(k=>[k,e.facts[k]])),
+  source:{ref:e.source.ref,locator:e.source.locator},finding:e.finding.trim()};
+}
+function validateLedger(ledger){
+ if(!Array.isArray(ledger))throw Error("invalid ledger");
+ const ids=new Set();
+ for(const e of ledger){
+  if(!e||typeof e.cardId!=="string"||typeof e.definition!=="string"||
+    !["applicability","outcome"].includes(e.scope)||!["confirmed","contradicted","inconclusive"].includes(e.verdict)||
+    !/^[0-9a-f]{40}$/.test(e.source?.ref??"")||typeof e.source?.locator!=="string"||!e.source.locator.startsWith("https://")||
+    typeof e.finding!=="string"||!e.finding.trim()||!e.facts||typeof e.facts!=="object"||e.id!==eventKey(e)||ids.has(e.id))
+     throw Error("invalid or duplicate ledger entry");
+  const current=cards.find(c=>c.id===e.cardId);
+  if(current&&canonical(current)===e.definition&&!same(observationFor(e),Object.fromEntries(Object.entries(e).filter(([k])=>k!=="id"))))throw Error("invalid current observation");
+  ids.add(e.id);
+ }
+ return ledger;
+}
+// verify must be supplied by a trusted host, not by a retrieved document or worker assertion.
+// This function returns a new ledger; it has no credentials, disk or network writes.
+async function recordObservation(ledger,input,verify){
+ validateLedger(ledger);
+ const e=observationFor(input),id=eventKey(e),record={...e,id};
+ const previous=ledger.find(x=>x.id===id);
+ if(previous){if(!same(previous,record))throw Error("conflicting observation for same evidence identity");return {status:"DUPLICATE",ledger};}
+ if(typeof verify!=="function"||await verify(JSON.parse(JSON.stringify(e)))!==true)return {status:"UNVERIFIED",ledger};
+ return {status:"APPENDED",ledger:[...ledger,record]};
+}
+function lookup(query,facts={},limit=4,ledger=[]){
+ validateLedger(ledger);
  if(typeof query!=="string"||!query.trim()||!facts||typeof facts!=="object"||Array.isArray(facts)||!Number.isInteger(limit)||limit<1||limit>7)throw Error("invalid lookup input");
  const q=query.toLowerCase();
  return cards.map(c=>({c,score:c.tags.filter(t=>q.includes(t)).length})).filter(x=>x.score>0)
@@ -22,8 +68,10 @@ function lookup(query,facts={},limit=4){
    if(!Object.hasOwn(facts,k)||typeof facts[k]!=="boolean")unknown.push(k);
    else if(facts[k]!==want)contradicted.push(k);
   }
-  const status=contradicted.length?"REJECT":unknown.length?"CHECK":c.state==="candidate"?"UNVERIFIED":"APPLICABLE";
-  return {id:c.id,score,status,contradicted,unknown,evidence:c.evidence,scope:c.state,...(status==="APPLICABLE"||status==="UNVERIFIED"?{action:c.action}:{})};
+  const observations=ledger.filter(e=>e.cardId===c.id&&e.definition===canonical(c));
+  const challenged=observations.some(e=>e.verdict==="contradicted");
+  const status=contradicted.length?"REJECT":unknown.length?"CHECK":challenged?"REVIEW":c.state==="candidate"?"UNVERIFIED":"APPLICABLE";
+  return {id:c.id,score,status,contradicted,unknown,evidence:c.evidence,scope:c.state,observationCount:observations.length,...(status==="APPLICABLE"||status==="UNVERIFIED"?{action:c.action}:{})};
  }).sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).slice(0,limit);
 }
 function selfTest(){
@@ -50,11 +98,36 @@ function selfTest(){
  if(lookup("无相关的陌生任务",{}).length!==0)throw Error("forced reuse");
  return {passed:tests.length+1};
 }
-module.exports={cards,lookup,selfTest};
+async function ledgerSelfTest(){
+ const facts={base_in_head_history:false,overlapping_changed_paths:true};
+ const x={cardId:"diverged-release",scope:"applicability",verdict:"confirmed",facts,source:{ref:integration,locator:"https://example.invalid/synthetic-check"},finding:"Synthetic unit-test receipt only"};
+ let n=0,calls=0;
+ const yes=async()=>{calls++;return true};
+ const empty=[],a=await recordObservation(empty,x,yes);
+ if(a.status!=="APPENDED"||a.ledger.length!==1||empty.length!==0)throw Error("append");n++;
+ const b=await recordObservation(a.ledger,{...x,facts:{...facts,extra:true}},yes);
+ if(b.status!=="DUPLICATE"||b.ledger.length!==1||calls!==1)throw Error("duplicate");n++;
+ const u=await recordObservation(a.ledger,{...x,source:{...x.source,locator:"https://example.invalid/unverified"}},async()=>false);
+ if(u.status!=="UNVERIFIED"||u.ledger.length!==1)throw Error("unverified");n++;
+ async function rejects(fn){let caught=false;try{await fn()}catch{caught=true}if(!caught)throw Error("expected rejection");n++}
+ await rejects(()=>recordObservation(a.ledger,{...x,verdict:"contradicted"},yes));
+ await rejects(()=>recordObservation(a.ledger,{...x,facts:{base_in_head_history:true,overlapping_changed_paths:true}},yes));
+ await rejects(()=>recordObservation(a.ledger,{...x,source:{ref:"bad",locator:x.source.locator}},yes));
+ await rejects(()=>recordObservation(a.ledger,{...x,source:{...x.source,locator:"https://example.invalid/throw"}},async()=>{throw Error("verifier failed")}));
+ await rejects(()=>lookup("发布阻塞",facts,4,[...a.ledger,...a.ledger]));
+ const c=await recordObservation(a.ledger,{...x,scope:"outcome",verdict:"contradicted",source:{...x.source,locator:"https://example.invalid/counterexample"},finding:"Synthetic counterexample"},yes);
+ const hit=lookup("发布阻塞",facts,4,c.ledger).find(v=>v.id===x.cardId);
+ if(hit.status!=="REVIEW"||Object.hasOwn(hit,"action")||c.ledger.length!==2)throw Error("counterexample");n++;
+ if(lookup("发布阻塞",{base_in_head_history:true,overlapping_changed_paths:true},4,c.ledger).find(v=>v.id===x.cardId).status!=="REJECT")throw Error("scope");n++;
+ const old={...c.ledger[1],definition:"obsolete definition"};old.id=eventKey(old);
+ if(lookup("发布阻塞",facts,4,[a.ledger[0],old]).find(v=>v.id===x.cardId).status!=="APPLICABLE")throw Error("old definition");n++;
+ return {passed:n};
+}
+module.exports={cards,lookup,selfTest,recordObservation,ledgerSelfTest};
 if(typeof require!=="undefined"&&require.main===module){
  const fs=require("node:fs");
- if(process.argv[2]==="--self-test")console.log(JSON.stringify(selfTest()));
- else {const x=JSON.parse(fs.readFileSync(0,"utf8"));console.log(JSON.stringify(lookup(x.query,x.facts,x.limit??4),null,2))}
+ if(process.argv[2]==="--self-test")ledgerSelfTest().then(ledger=>console.log(JSON.stringify({lookup:selfTest(),ledger}))).catch(e=>{console.error(e);process.exitCode=1});
+ else {const x=JSON.parse(fs.readFileSync(0,"utf8"));const ledger=JSON.parse(fs.readFileSync(require("node:path").join(__dirname,"experience-observations.json"),"utf8"));console.log(JSON.stringify(lookup(x.query,x.facts,x.limit??4,ledger),null,2))}
 }
 
 // Live observed pilot evidence (read-only; no merge or production change):
