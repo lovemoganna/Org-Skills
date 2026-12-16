@@ -14,5 +14,21 @@
     },
     "finding": "Pinned comparisons: common ancestor 25fc5c983357c5c2fc0b0797e79d4553a70dc49d; candidate behind 13, ahead 14; overlap: .github/workflows/legion-contract.yml, .github/workflows/skill-router-v2-candidate.yml, .github/workflows/skills-regression.yml, skills/skill-router/SKILL.md. Applicability checked, no merge or effectiveness claim.",
     "id": "[\"diverged-release\",\"{\\\"action\\\":\\\"先核对共同祖先及重叠文件；在隔离候选中协调新版和旧候选改动，重新验证合并结果。旧提交检查成功不等于新基线通过；不自动合并。\\\",\\\"evidence\\\":{\\\"compare\\\":\\\"https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...ba360c631aee37291ea986366f7558e3a1170fd9\\\",\\\"historicalHead\\\":\\\"ba360c631aee37291ea986366f7558e3a1170fd9\\\",\\\"path\\\":\\\"skills/loop/router_v2/evidence/self-contained-delivery/README.md\\\",\\\"ref\\\":\\\"15577713596a808e27fbab0896ce7e98399d563a\\\"},\\\"id\\\":\\\"diverged-release\\\",\\\"required\\\":{\\\"base_in_head_history\\\":false,\\\"overlapping_changed_paths\\\":true},\\\"state\\\":\\\"observed\\\",\\\"tags\\\":[\\\"发布\\\",\\\"合并\\\",\\\"release\\\",\\\"ci\\\",\\\"检查\\\",\\\"阻塞\\\",\\\"版本\\\"]}\",\"applicability\",\"15577713596a808e27fbab0896ce7e98399d563a\",\"https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...ba360c631aee37291ea986366f7558e3a1170fd9\"]"
+  },
+  {
+    "cardId": "diverged-release",
+    "definition": "{\"action\":\"先核对共同祖先及重叠文件；在隔离候选中协调新版和旧候选改动，重新验证合并结果。旧提交检查成功不等于新基线通过；不自动合并。\",\"evidence\":{\"compare\":\"https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...ba360c631aee37291ea986366f7558e3a1170fd9\",\"historicalHead\":\"ba360c631aee37291ea986366f7558e3a1170fd9\",\"path\":\"skills/loop/router_v2/evidence/self-contained-delivery/README.md\",\"ref\":\"15577713596a808e27fbab0896ce7e98399d563a\"},\"id\":\"diverged-release\",\"required\":{\"base_in_head_history\":false,\"overlapping_changed_paths\":true},\"state\":\"observed\",\"tags\":[\"发布\",\"合并\",\"release\",\"ci\",\"检查\",\"阻塞\",\"版本\"]}",
+    "scope": "applicability",
+    "verdict": "confirmed",
+    "facts": {
+      "base_in_head_history": false,
+      "overlapping_changed_paths": true
+    },
+    "source": {
+      "ref": "15577713596a808e27fbab0896ce7e98399d563a",
+      "locator": "https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...41249b82e6d26d0c7783dc30a1f6a9594d5e97c6"
+    },
+    "finding": "Pinned comparisons: common ancestor 25fc5c983357c5c2fc0b0797e79d4553a70dc49d; candidate behind 13, ahead 3; overlap: .github/workflows/legion-contract.yml, .github/workflows/skill-router-v2-candidate.yml, .github/workflows/skills-regression.yml. Applicability checked, no merge or effectiveness claim.",
+    "id": "[\"diverged-release\",\"{\\\"action\\\":\\\"先核对共同祖先及重叠文件；在隔离候选中协调新版和旧候选改动，重新验证合并结果。旧提交检查成功不等于新基线通过；不自动合并。\\\",\\\"evidence\\\":{\\\"compare\\\":\\\"https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...ba360c631aee37291ea986366f7558e3a1170fd9\\\",\\\"historicalHead\\\":\\\"ba360c631aee37291ea986366f7558e3a1170fd9\\\",\\\"path\\\":\\\"skills/loop/router_v2/evidence/self-contained-delivery/README.md\\\",\\\"ref\\\":\\\"15577713596a808e27fbab0896ce7e98399d563a\\\"},\\\"id\\\":\\\"diverged-release\\\",\\\"required\\\":{\\\"base_in_head_history\\\":false,\\\"overlapping_changed_paths\\\":true},\\\"state\\\":\\\"observed\\\",\\\"tags\\\":[\\\"发布\\\",\\\"合并\\\",\\\"release\\\",\\\"ci\\\",\\\"检查\\\",\\\"阻塞\\\",\\\"版本\\\"]}\",\"applicability\",\"15577713596a808e27fbab0896ce7e98399d563a\",\"https://github.com/lovemoganna/Org-Skills/compare/15577713596a808e27fbab0896ce7e98399d563a...41249b82e6d26d0c7783dc30a1f6a9594d5e97c6\"]"
   }
 ]
