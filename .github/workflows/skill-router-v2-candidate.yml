@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   local-execution-and-contract:
+    name: skill-router-required-execution
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
