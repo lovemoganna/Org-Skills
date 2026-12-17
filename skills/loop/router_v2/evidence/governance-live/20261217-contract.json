@@ -1,0 +1,25 @@
+{
+  "contract": {
+    "task": "Verify the immutable maintenance policy source and its first heading",
+    "id": "governance-persisted-read-20261217",
+    "version": "1",
+    "criteria": [
+      {
+        "id": "source",
+        "statement": "The execution receipt must match the first heading and blob SHA of the pinned maintenance document exactly."
+      }
+    ],
+    "writes": []
+  },
+  "source": {
+    "args": {
+      "repository_full_name": "lovemoganna/Org-Skills",
+      "path": "MAINTENANCE.md",
+      "ref": "153f11355ead525395b636876bfb88bb2068e9dd",
+      "start_line": 1,
+      "end_line": 1
+    },
+    "sha": "04249fefa54d5ddd430331e3630a22611e44752f",
+    "content": "# Skills 维护规范"
+  }
+}
