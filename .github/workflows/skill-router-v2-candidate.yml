@@ -1,6 +1,10 @@
 name: skill-router-v2-candidate
 on:
   pull_request:
+    paths:
+      - 'skills/loop/router_v2/**'
+      - 'skills/skill-router/**'
+      - '.github/workflows/skill-router-v2-candidate.yml'
   workflow_dispatch:
 permissions:
   contents: read
