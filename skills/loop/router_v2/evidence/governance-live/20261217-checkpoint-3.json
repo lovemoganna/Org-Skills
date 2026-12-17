@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "plan": {
+    "id": "governance-persisted-read-20261217",
+    "goal": "Verify the immutable maintenance policy source and its first heading",
+    "steps": [
+      {
+        "id": "read",
+        "kind": "tool",
+        "target": "github.fetch_file",
+        "args": {
+          "repository_full_name": "lovemoganna/Org-Skills",
+          "path": "MAINTENANCE.md",
+          "ref": "153f11355ead525395b636876bfb88bb2068e9dd",
+          "start_line": 1,
+          "end_line": 1
+        },
+        "depends_on": []
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "source",
+        "evidence_from": [
+          "read"
+        ],
+        "statement": "The execution receipt must match the first heading and blob SHA of the pinned maintenance document exactly."
+      }
+    ]
+  },
+  "original_plan": {
+    "id": "governance-persisted-read-20261217",
+    "goal": "Verify the immutable maintenance policy source and its first heading",
+    "steps": [
+      {
+        "id": "read",
+        "kind": "tool",
+        "target": "github.fetch_file",
+        "args": {
+          "repository_full_name": "lovemoganna/Org-Skills",
+          "path": "MAINTENANCE.md",
+          "ref": "153f11355ead525395b636876bfb88bb2068e9dd",
+          "start_line": 1,
+          "end_line": 1
+        },
+        "depends_on": []
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "source",
+        "evidence_from": [
+          "read"
+        ],
+        "statement": "The execution receipt must match the first heading and blob SHA of the pinned maintenance document exactly."
+      }
+    ]
+  },
+  "results": {
+    "read": {
+      "id": "read",
+      "target": "github.fetch_file",
+      "kind": "tool",
+      "status": "SUCCESS",
+      "provider": "mcp__GitHub__fetch_file",
+      "raw": {
+        "result": {
+          "content": "# Skills 维护规范",
+          "encoding": "utf-8",
+          "sha": "04249fefa54d5ddd430331e3630a22611e44752f",
+          "display_url": "https://github.com/lovemoganna/Org-Skills/blob/153f11355ead525395b636876bfb88bb2068e9dd/MAINTENANCE.md",
+          "display_title": "MAINTENANCE.md"
+        }
+      }
+    }
+  },
+  "trace": [
+    {
+      "event": "EXECUTED",
+      "step": "read",
+      "status": "SUCCESS",
+      "provider": "mcp__GitHub__fetch_file"
+    }
+  ],
+  "status": "COMPLETED_UNVERIFIED",
+  "trust": "HOST_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+  "natural_entry": 1,
+  "selected_skills": {},
+  "route": "direct",
+  "governance_contract": {
+    "task": "Verify the immutable maintenance policy source and its first heading",
+    "id": "governance-persisted-read-20261217",
+    "version": "1",
+    "criteria": [
+      {
+        "id": "source",
+        "statement": "The execution receipt must match the first heading and blob SHA of the pinned maintenance document exactly."
+      }
+    ],
+    "writes": []
+  },
+  "pending_model": []
+}
