@@ -1,0 +1,66 @@
+﻿id,word,tier,ngsl_s_rank,adjusted_U,focus,starter_patterns,status
+CE-01,get,P1-core9,18,5853.25,receive/change/arrival,get a reply; get ready; get home,lesson_spec
+CE-02,go,P1-core9,19,6548.15,movement/change,go to work; go wrong; go for a walk,lesson_spec
+CE-03,take,P1-core9,72,2110.76,carry/transport/time,take a bag; take the bus; take time,lesson_spec
+CE-04,make,P1-core9,69,2442.42,result/causation,make a decision; make it easier; make someone wait,lesson_spec
+CE-05,do,P1-core9,10,13493.91,activity/question,do the work; do your best; do you know,lesson_spec
+CE-06,have,P1-core9,8,18117.94,possession/experience/obligation,have a key; have a chat; have to go,lesson_spec
+CE-07,give,P1-core9,93,1282.8,transfer/provide,give someone a chance; give advice; give a talk,lesson_spec
+CE-08,set,P1-core9,255,383.71,establish/adjust,set a goal; set a limit; set the alarm,lesson_spec
+CE-09,put,P1-core9,91,1108.95,placement/expression,put it on the table; put pressure on; put it another way,lesson_spec
+CE-10,be,P2-verb30,1,62378.07,state/identity,be ready; be a teacher; be doing,indexed_candidate
+CE-11,come,P2-verb30,60,2542.3,motion toward reference point,come here; come back; come true,indexed_candidate
+CE-12,let,P2-verb30,117,986.75,permission/suggestion,let me know; let someone in; let's go,indexed_candidate
+CE-13,happen,P2-verb30,148,842.23,event/possibility,what happened; happen to someone; happen to know,indexed_candidate
+CE-14,try,P2-verb30,109,1143.61,attempt/experiment,try to finish; try opening it; try again,indexed_candidate
+CE-15,know,P2-verb30,17,6683.0,knowledge/familiarity,know the answer; know someone; know how to,indexed_candidate
+CE-16,think,P2-verb30,28,5590.98,belief/deliberation,think that; think about; think of,indexed_candidate
+CE-17,mean,P2-verb30,52,2178.91,meaning/intention/consequence,mean something; mean to do; mean doing,indexed_candidate
+CE-18,believe,P2-verb30,252,513.57,belief/trust,believe that; believe someone; believe in,indexed_candidate
+CE-19,see,P2-verb30,54,2625.08,perception/understanding,see a bird; see what you mean; see someone,indexed_candidate
+CE-20,look,P2-verb30,70,1882.7,attention/appearance,look at; look for; look tired,indexed_candidate
+CE-21,find,P2-verb30,124,981.61,discovery/evaluation,find a key; find out; find it difficult,indexed_candidate
+CE-22,feel,P2-verb30,139,828.73,sensation/opinion,feel cold; feel like doing; feel that,indexed_candidate
+CE-23,want,P2-verb30,59,2375.4,desire,want a drink; want to leave; want someone to help,indexed_candidate
+CE-24,need,P2-verb30,98,1157.93,necessity,need help; need to go; need someone to check,indexed_candidate
+CE-25,like,P2-verb30,29,4190.62,preference,like coffee; like doing; would like to,indexed_candidate
+CE-26,say,P2-verb30,32,6023.85,utterance,say something; say that; say hello,indexed_candidate
+CE-27,tell,P2-verb30,101,1174.38,information/instruction,tell me; tell a story; tell someone to wait,indexed_candidate
+CE-28,talk,P2-verb30,99,1647.55,conversation,talk to; talk about; talk someone through,indexed_candidate
+CE-29,ask,P2-verb30,140,754.37,request/inquiry,ask a question; ask for help; ask someone to wait,indexed_candidate
+CE-30,call,P2-verb30,118,1276.6,contact/naming,call someone; call back; call it a day,indexed_candidate
+CE-31,in,P3-relations,15,18173.65,containment/time,in a room; in July; in trouble,indexed_candidate
+CE-32,out,P3-relations,53,2983.09,exit/absence,go out; find out; out of stock,indexed_candidate
+CE-33,on,P3-relations,23,7812.92,contact/operation,put it on; on Monday; on duty,indexed_candidate
+CE-34,off,P3-relations,112,831.66,separation/inactive,take off; switch off; off work,indexed_candidate
+CE-35,up,P3-relations,51,2876.07,upward/completion,get up; pick up; use up,indexed_candidate
+CE-36,down,P3-relations,92,1171.37,downward/reduction,sit down; slow down; write down,indexed_candidate
+CE-37,over,P3-relations,104,1303.89,crossing/review,over the bridge; go over; over time,indexed_candidate
+CE-38,through,P3-relations,128,872.25,internal path/time/means,through the tunnel; through the night; through a friend,indexed_candidate
+CE-39,across,P3-relations,414,259.98,crossing/distribution,across the road; across the country; come across,indexed_candidate
+CE-40,at,P3-relations,40,4993.73,point/target,at home; at noon; look at,indexed_candidate
+CE-41,for,P3-relations,27,8469.82,purpose/duration/beneficiary,for you; for an hour; look for,indexed_candidate
+CE-42,with,P3-relations,38,6052.93,association/instrument,with a friend; with a pen; deal with,indexed_candidate
+CE-43,to,P3-relations,6,28336.61,destination/recipient/infinitive,to work; give it to me; want to leave,indexed_candidate
+CE-44,from,P3-relations,64,3759.43,source/origin,from home; from Monday; hear from,indexed_candidate
+CE-45,by,P3-relations,87,2351.36,means/agent/deadline,by bus; written by; by Friday,indexed_candidate
+CE-46,if,P3-logic,39,3904.41,condition,if it rains; if you need help,indexed_candidate
+CE-47,unless,P3-logic,585,95.85,exception,unless it rains; not unless you ask,indexed_candidate
+CE-48,although,P3-logic,489,147.27,concession,although it rained; although I agree,indexed_candidate
+CE-49,because,P3-logic,47,2915.47,reason,because it rained; because we were late,indexed_candidate
+CE-50,but,P3-logic,22,6930.22,contrast,small but useful; I tried but failed,indexed_candidate
+CE-51,so,P3-logic,20,6112.59,result/degree,so we left; so difficult,indexed_candidate
+CE-52,while,P3-logic,308,356.46,time/contrast,while I waited; while others disagree,indexed_candidate
+CE-53,since,P3-logic,336,372.38,starting point/reason,since Monday; since we have time,indexed_candidate
+CE-54,until,P3-logic,319,294.61,end point,wait until noon; until it stops,indexed_candidate
+CE-55,whether,P3-logic,215,491.44,alternatives/uncertainty,whether to go; whether it works,indexed_candidate
+CE-56,can,P3-modality-discourse,49,3030.91,ability/permission,can help; can I leave,indexed_candidate
+CE-57,could,P3-modality-discourse,75,1692.45,possibility/polite request,could happen; could you help,indexed_candidate
+CE-58,will,P3-modality-discourse,31,5081.15,future/willingness,will arrive; I'll help,indexed_candidate
+CE-59,would,P3-modality-discourse,45,3185.9,hypothesis/politeness,would help; would you mind,indexed_candidate
+CE-60,should,P3-modality-discourse,103,1006.37,advice/expectation,should check; should arrive soon,indexed_candidate
+CE-61,must,P3-modality-discourse,229,294.58,obligation/inference,must leave; must be tired,indexed_candidate
+CE-62,actually,P3-modality-discourse,97,1035.68,fact/correction,actually happened; actually I disagree,indexed_candidate
+CE-63,just,P3-modality-discourse,35,4037.55,recency/restriction,just arrived; just one,indexed_candidate
+CE-64,still,P3-modality-discourse,123,892.29,continuation/concession,still waiting; still went,indexed_candidate
+CE-65,even,P3-modality-discourse,126,997.41,unexpected inclusion/emphasis,even now; even if; even better,indexed_candidate
