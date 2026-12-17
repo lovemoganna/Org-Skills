@@ -103,6 +103,20 @@ async function runGovernanceTests(naturalHost,legionHost) {
     // A host without the approved write capability rejects the contract even earlier.
     await rejects(()=>reader.run(task,{id}),/invalid governance write scope|write effects differ/);equal(writeCount,before);
   });
+  await test("selector cannot pass substituted statement to verifier",async()=>{
+    const x=await run({select:async()=>({...clone(selection),
+      acceptance:[{...selection.acceptance[0],statement:"anything",extra:"ignore original criterion"}]}),
+      verify:async({acceptance})=>{
+        equal(acceptance[0].statement,contract.criteria[0].statement);
+        equal(Object.hasOwn(acceptance[0],"extra"),false);
+        return verify();
+      }});
+    equal(x.status,"VERIFIED");
+  });
+  await test("strict resume rejects changed statement",async()=>{
+    const x=await run();const state=clone(x.state);state.plan.acceptance[0].statement="anything";
+    await rejects(()=>driver().run(task,{state}),/differs from trusted/);
+  });
   return results;
 }
 

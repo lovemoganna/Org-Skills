@@ -48,7 +48,7 @@ function naturalHost(legion, bindings) {
     if (plan.goal !== contract.task || plan.id !== contract.id ||
         !Array.isArray(plan.acceptance) || plan.acceptance.length !== contract.criteria.length ||
         new Set(plan.acceptance.map(c => c.id)).size !== contract.criteria.length ||
-        !contract.criteria.every(c => plan.acceptance.some(a => a.id === c.id)))
+        !contract.criteria.every(c => plan.acceptance.some(a => a.id === c.id && a.statement === c.statement)))
       throw Error("acceptance differs from trusted governance contract");
     // Match the entire effect set before dispatch, not merely the acceptance IDs.
     const effects = new Map(legion.capabilities().map(t => [t.id,t.effect]));
@@ -70,7 +70,7 @@ function naturalHost(legion, bindings) {
     return info === undefined ? tool : {...tool, details:clone(info)};
   });
   const registry = new Map(available.map(tool => [tool.id, tool]));
-  function compile(task, selection, id) {
+  function compile(task, selection, id, contract) {
     if (!Array.isArray(selection?.actions) || !selection.actions.length || selection.actions.length > 12)
       throw Error("selection must contain 1..12 actions");
     const actions = selection.actions.map(action => ({
@@ -94,7 +94,11 @@ function naturalHost(legion, bindings) {
       steps.push(next);
       emitted.add(next.id);
     }
-    const acceptance = selection.acceptance;
+    // The selector maps evidence, not the meaning of a frozen criterion.
+    const acceptance = contract && Array.isArray(selection.acceptance)
+      ? selection.acceptance.map(a => ({id:a.id, evidence_from:a.evidence_from,
+          statement:contract.criteria.find(c => c.id === a.id)?.statement}))
+      : selection.acceptance;
     const state = legion.init({id, goal: task, steps, acceptance});
     // All actions must contribute, directly or transitively, to an acceptance check.
     const covered = new Set(acceptance.flatMap(check => check.evidence_from));
@@ -152,7 +156,7 @@ function naturalHost(legion, bindings) {
       const selection = await bindings.select({task, skills: [...catalog.values()], tools: available,
         ...(contract ? {contract:clone(contract)} : {})});
       if (selection?.blocked) return {status:"BLOCKED", reason: String(selection.blocked)};
-      state = compile(task, selection, id);
+      state = compile(task, selection, id, contract);
       if (contract) {
         checkContract(state.plan,contract);
         state.governance_contract = clone(contract);
