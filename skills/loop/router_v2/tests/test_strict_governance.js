@@ -105,9 +105,61 @@ async function runGovernanceTests(naturalHost,legionHost) {
   });
   return results;
 }
-module.exports={runGovernanceTests};
+
+ // Work wrapper wiring only: actual Work/Legion/natural JS, simulated shell,
+ // session storage, standard adapters and connector. Not a live Work E2E.
+async function runWorkGovernanceTests(workLegion, sources) {
+  const task="Verify fixture value is 42",id="work-governance-fixture";
+  const contract={task,id,version:"v1",criteria:[{id:"value",statement:"Exact value 42"}]};
+  const selection={actions:[{id:"read",kind:"tool",target:"github.fetch_file",
+    args:{repository_full_name:"fixture/repo",path:"value"}}],
+    acceptance:[{id:"value",evidence_from:["read"]}]};
+  const run=async (strict, value) => {
+    let generation=0;
+    const tools={
+      mcp__GitHub__fetch_file:async()=>({result:{content:value}}),
+      exec_command:async ({cmd})=>{
+        const ok=output=>({exit_code:0,output});
+        if(cmd.startsWith("cat -- ")) {
+          const match=Object.keys(sources).find(n=>cmd.endsWith("/"+n+"'"));
+          if(match) return ok(sources[match]);
+          if(cmd.endsWith("/standard_tools.js'")) return ok("async function standardLegionTools(){return {adapters:{},toolBindings:{},details:{},writeGrants:{}}}");
+        }
+        if(cmd==="mktemp") return ok("/tmp/work-governance-fixture");
+        if(cmd.startsWith("printf %s ")||cmd.startsWith("rm -f -- ")) return ok("");
+        if(cmd.includes("work_session.py")) {
+          if(cmd.includes("'catalog'")) return ok("[]");
+          if(cmd.includes("'open'")) return ok(JSON.stringify({generation:0,state:null}));
+          if(cmd.includes("'save'")) return ok(JSON.stringify(++generation));
+        }
+        throw Error("unexpected fixture shell request: "+cmd);
+      }
+    };
+    const governance={getContract:async()=>contract,checkEvidence:async({state})=>({
+      passed:state.results.read.raw.result.content==="42",
+      evidence:{value:state.results.read.raw.result.content}
+    })};
+    const result=await workLegion(tools,{checkout:"/fixture",session:"/fixture/session",id,
+      select:async()=>selection,verify:async()=>({checks:[{id:"value",passed:true,evidence:{claim:"done"}}]}),
+      ...(strict?{governance}:{})}).run(task);
+    return result.status;
+  };
+  const observed=[await run(false,"wrong"),await run(true,"wrong"),await run(true,"42")];
+  const expected=["VERIFIED","NOT_VERIFIED","VERIFIED"];
+  if(JSON.stringify(observed)!==JSON.stringify(expected))
+    throw Error("Work governance wiring: expected "+expected+", got "+observed);
+  return ["legacy Work unchanged","strict Work rejects irrelevant evidence","strict Work accepts correct evidence"];
+}
+
+module.exports={runGovernanceTests,runWorkGovernanceTests};
 if (typeof require !== "undefined" && require.main === module) {
   runGovernanceTests(require("../natural_host").naturalHost,require("../legion_host").legionHost)
-    .then(r=>{for(const name of r)console.log("PASS "+name);console.log(r.length+" passed");})
+    .then(async r=>{
+      const fs=require("node:fs"),path=require("node:path");
+      const sources=Object.fromEntries(["natural_host.js","legion_host.js"].map(n=>[n,fs.readFileSync(path.join(__dirname,"..",n),"utf8")]));
+      const work=await runWorkGovernanceTests(require("../work_legion").workLegion,sources);
+      const all=[...r,...work];
+      for(const name of all)console.log("PASS "+name);console.log(all.length+" passed");
+    })
     .catch(e=>{console.error(e);process.exitCode=1;});
 }
