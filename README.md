@@ -6,6 +6,7 @@
 
 | 我现在要做什么 | 使用 Skill | 入口 |
 |---|---|---|
+| 将英语单词及构式转译成极简语义图和自然英文长句，按需扩展核心词库 | `word-and-world` | skills/word-and-world/SKILL.md |
 | 反思人生目标、长期选择、职业异化与功利化惯性，保留自主选择和生活余地 | `yu-di` | skills/yu-di/SKILL.md |
 | 审计历史会话、插件权限、代码执行及隐私外流风险 | `security-audit` | skills/security-audit/SKILL.md |
 | 生成全力以赴元提示，或与军团协作强化实际执行与交付质量 | `all-out` | skills/all-out/SKILL.md |
@@ -108,6 +109,7 @@
 
 | Skill | 一句话能力 | Canonical path | 状态 |
 |---|---|---|---|
+| `word-and-world` | 以词入境：语义/构式 → 原创长句 → 极简关系图 → 图文验收；可选核心词库 | `skills/word-and-world/SKILL.md` | V1.6.1 portable; actual controlled vector replay verified; learner transfer and model A/B not tested |
 | `yu-di` | 审视目的、选择行动方式、守住职业与生活边界 | `skills/yu-di/SKILL.md` | V0.1.0 candidate; model behavior eval pending |
 | `security-audit` | 独立安全审计、证据关联、权限检查与修复验收 | `skills/security-audit/SKILL.md` | V1.0.0 candidate; offline scanner synthetic tests passed; live audit E2E pending |
 | `all-out` | 执行投入与质量约束；生成提示或配合军团实际交付 | `skills/all-out/SKILL.md` | V0.1.0 Candidate; behavioral A/B pending |
