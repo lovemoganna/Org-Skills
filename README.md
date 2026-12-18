@@ -109,7 +109,7 @@
 
 | Skill | 一句话能力 | Canonical path | 状态 |
 |---|---|---|---|
-| `word-and-world` | 以词入境：语义/构式 → 自然英文句子 → 极简关系图 → 图文验收；可选核心词库 | `skills/word-and-world/SKILL.md` | V1.6.1 portable baseline; V1.6.2 language-difficulty candidate; historical controlled vector replay verified; candidate model A/B and learner transfer not tested |
+| `word-and-world` | 以词入境：语义/构式 → 自然英文句子 → 极简关系图 → 图文验收；可选核心词库 | `skills/word-and-world/SKILL.md` | V1.6.1 portable baseline; V1.6.2 language-difficulty candidate; historical controlled vector replay verified; three-word text-only forward comparison observed; broader model and learner validation pending |
 | `yu-di` | 审视目的、选择行动方式、守住职业与生活边界 | `skills/yu-di/SKILL.md` | V0.1.0 candidate; model behavior eval pending |
 | `security-audit` | 独立安全审计、证据关联、权限检查与修复验收 | `skills/security-audit/SKILL.md` | V1.0.0 candidate; offline scanner synthetic tests passed; live audit E2E pending |
 | `all-out` | 执行投入与质量约束；生成提示或配合军团实际交付 | `skills/all-out/SKILL.md` | V0.1.0 Candidate; behavioral A/B pending |
