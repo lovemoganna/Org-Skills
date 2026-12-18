@@ -4,6 +4,16 @@
 
 从 [GitHub 发布页](https://github.com/lovemoganna/Org-Skills/releases/tag/legion-v3.0.1) 获取正式标签对应的提交 SHA。将下方提示中的提交 SHA、目标仓库、PR 编号和文件路径换成实际值，然后粘贴到普通 Chat。这里的三个 blob 值对应 `legion-v3.0.1`。
 
+## 已验收只读运行器快照（v3.0.2 发布候选）
+
+固定源码提交：`153f11355ead525395b636876bfb88bb2068e9dd`。仅将该提交中的 `webLegion` 只读入口纳入本次验收范围；不启用 `webTaskLegion` 写入扩展。
+
+- web_legion.js: `7e1d036bfe411021ca06efe2843fc3b0720d07c8`
+- legion_host.js: `4f6f02b2dfb30e21115b41e1dd1fa8fd1286bc34`
+- natural_host.js: `7af15f51d9e094f4ae08c9dc9f72a27847fec290`
+
+2026-12-18 验收：真实 GitHub 404 隔离、正常依赖继续执行、503 模拟受控重试、三组模拟超时与迟到回执保护、越界调用拦截、真实 PR 状态回读。主分支该提交的 Skills Regression push workflow 成功。原生模型回调、跨会话通用恢复及写入发布闭环未验收。正式标签仍为 v3.0.1；本节不代表新 Release 已创建。
+
 ## 调用提示
 
 > 保持普通 Chat。通过现有 GitHub 只读连接器，从 `lovemoganna/Org-Skills` 的正式发布提交 `<发布提交 SHA>` 读取 `skills/loop/router_v2/` 下三个文件的 Base64 原始字节。逐份计算 Git blob SHA-1，对照以下固定值：
