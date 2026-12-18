@@ -45,7 +45,7 @@ metadata:
 
 ## 6. 基准与回归索引
 本仓库基线为 V1.6 的可移植文本发布版（1.6.1）；1.6.2 为语言难度局部修正候选，历史图文与原句保持不变。原 V1.6 完整工程包中的历史图、SVG、渲染器、冻结数据及检查记录保留在离线归档，不在此仓库重复发布。读取 `references/verification.md` 了解实际复跑结果、原认可基准及复现限制。若宿主未获得原图，不得声称已逐图对照或保留其哈希；可按 §3–4 生成候选并检查实际成图，原图不覆盖。
-- 口语风格基准（用户提供的 Todd 老师两段字幕）：日常叙事 “I just sat there.” / “I felt relaxed all day.”；两地生活对比 “I have a car, so I drive a lot.” / “But in Thailand, I don't drive at all.”。复用简单词、短句、自然重复、程度、因果及对比，保持内容与思想完整；不将某一例句当固定模板，不据此声称真人学习效果。
+- 口语风格基准（用户提供的 Todd 老师两段字幕）：日常叙事字幕片段 “I just sat there” / “I felt relaxed all day”；两地生活对比 “I have a car, so I drive a lot.” / “But in Thailand, I don't drive at all.”。复用简单词、自然重复、程度、因果及对比，保持内容与思想完整。原字幕也有多个简单分句自然串联；易懂是目标，不是机械追求句子越短越好。不将某一例句当固定模板，不据此声称真人学习效果。
 - take：携带、乘车、耗时角色区分；不能把 take + thing 写成普遍携带规则。
 - grasp：握住、理解困难概念、机会和名词用法按需核验；不强造统一义。
 - actually：印象与事实、对话纠正、真实强调；不等于 currently。
