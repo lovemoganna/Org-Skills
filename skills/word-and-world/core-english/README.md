@@ -1,0 +1,7 @@
+# Core English｜核心英语
+可选扩展，不改变单词默认图文交付。先选择 9 个基础动词的构式（46 个原创候选例句及图形契约见 core9-lessons.md），随后参考 core65.csv 中其余 21 个动词、15 个关系词、10 个逻辑词、10 个情态/话语词。每幅图选 2–3 条有独立学习价值的例子。relations.csv 是按需对照，不是强制图谱。其余 56 个词只是选材索引，非完成课程。学习者的主动输出与反馈属于按需训练，不自动附加。
+## Sources and attribution
+- [British Council: delexicalised verbs](https://www.teachingenglish.org.uk/professional-development/teachers/knowing-subject/delexicalised-verbs)
+- [British Council: grammar reference](https://learnenglish.britishcouncil.org/grammar/english-grammar-reference/delexical-verbs-have-take-make-give-go-do)
+- [NGSL-S project](https://www.newgeneralservicelist.com/ngsl-spoken), [original statistics CSV](https://newgeneralservicelist.com/s/NGSL-Spoken_12_stats.csv)
+- NGSL-S 1.2: Charles Browne & Brent Culligan (2013; version 1.2, October 2017). The derived source ranks and adjusted-U values in core65.csv retain the original [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) attribution. Changes: selected 65 entries, lowercased and grouped by pedagogical purpose; added IDs, focus, starter patterns, and status. U is dispersion-adjusted, not raw frequency or measured coverage. The original retrieved list had one malformed TRUE row and lacked rank 337; do not infer missing rank or treat all list entries as lessons. Full source index remains in offline V1.6 archive; original sentences are not copied from the source list.

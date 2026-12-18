@@ -1,0 +1,39 @@
+# Word & World — 2026-12-17 release evidence
+Disposition: MERGE portable instruction and learning references; ARCHIVE original full V1.6 package as offline evidence. Scope: artifact production, not validated learning effectiveness or a controlled A/B.
+## Actual local replay
+- V1.5 archive: 68 files; V1.6 retained all 67 non-SKILL files byte-identically and archived original SKILL unchanged. V1.6 ZIP CRC check succeeded.
+- V1.6 SKILL SHA-256: 64d8d48bfa91bf32547c37294c313a95656d7477183587eacae56d185d95dadc. V1.6.1 changes only release packaging references and explicit availability boundary.
+- In isolated local copy of V1.6: python build_v15.py completed; two new SVG/PNG/mobile sets, through-v15 (1080×1440) and unless (1080×1135), both exact text check and 390px mobile preview passed. 29/29 frozen asset hash checks; 5/5 fixed-contract mutations rejected (shortened sentence, motion vs message, cyclic gloss, false converse, necessary as sufficient). These are deterministic gates, not language-model A/B.
+- Readback of both mobile previews: no visible clipping or overlap. Existing approved art remains offline: approved-v0.6.png, approved-v0.7-actually.png, approved-v0.8-actually.png, approved-v0.9-although.png, approved-v1.0-although.png. Do not claim approval for subsequent candidates.
+- Core data: 65 unique words/IDs; CSV/JSON consistency; 65/65 rank matches to bundled local index; 9 lesson groups, 46 unique original example IDs; 15 qualified cross-word relations. Original NGSL index issue is explicitly retained.
+## New task: keep
+Source checks by actual Parallel search: https://dictionary.cambridge.org/dictionary/english/keep and https://www.oxfordlearnersdictionaries.com/definition/english/keep. Three distinct patterns verified: retain object, keep + -ing, keep + object + adjective. Original example sentences:
+1. I kept the old concert ticket in my desk drawer because it reminded me of the evening we spent together.
+2. Even when the first few attempts were unsuccessful, she kept practising the same sentence until she could say it naturally.
+3. We put the documents in a waterproof bag to keep them dry while we walked back to the office in the rain.
+Actual controlled vector rendering using the existing Canvas renderer, 1080×1350 PNG and 390px mobile preview; exact sentence check succeeded. Viewed the actual mobile image; no overlap/clipping visible. The SVG/PNG and generator script are in the offline verification bundle. Internal boundaries: keep doing, not *keep to do in the continuation sense; retaining an object differs from causing an object to stay dry. This task was executed in the current conversation; not an independent model test or human learning result.
+## Release boundary
+Remote text package excludes 15 MB of historical binary artwork, earlier build scripts, and the full derived NGSL index; they remain unchanged in the original offline archive. No independent model A/B, arbitrary generated-image semantic validation, or learner retention/transfer measurement was performed. No claims of measured behavior improvement or three-minute speech gains. Do not make new versions until concrete real-use evidence calls for them.
+
+## 2026-12-18 — V1.6.2 language-difficulty forward test
+Decision: retain the minimal default-language correction; do not add modules or impose a maximum sentence length. Source readback: the two user-provided Todd screenshots were viewed in full. The first contains daily narration with repetition and sequential actions; the second compares life in Japan and Thailand using ordinary words, degree, contrast and reason. The first two quoted excerpts in SKILL §6 are fragments, not complete subtitle sentences; corrected the punctuation and clarified that simple clauses may form longer natural sentences.
+### Conditions
+Two fresh, isolated-context agents used the same model and wording, differing only in the pinned commit: baseline `cfb65d58ca9335cef97f063dc86aa450edf75efe` (1.6.1) vs candidate `fb53e17d62f001439a7f8293f65141b485fe81e5` (1.6.2). Both read SKILL.md and verification.md, completed original-language research and returned text draft, gloss and illustration contract; no image generation or repository modification by test agents. Common request: 为 keep、actually、get 各制作一份「以词入境」图文学习稿。这次只要英文例句、必要的易懂解释、对应的配图内容，不需要实际生成图，也不改仓库。按词的实际使用情况各选择约 3 个有独立学习价值的例子；尽可能严谨、自然。直接给可交付的稿件，不附执行计划或额外训练。
+### Observed raw English examples
+| Word / construction or use | 1.6.1 | 1.6.2 |
+|---|---|---|
+| keep / retain | I kept the old concert ticket in my desk drawer because it reminded me of the evening we spent together. | I got a new bike, but I kept my old one. |
+| keep / continue | Even when the first few attempts were unsuccessful, she kept practising the same sentence until she could say it naturally. | It was raining, but she kept walking. |
+| keep / maintain | We put the documents in a waterproof bag to keep them dry while we walked back to the office in the rain. | The lid keeps the soup hot. |
+| actually / expectation | I thought the instructions would be difficult to follow, but they were actually quite clear once I sat down and read them. | I thought the box was empty, but there was actually a cat inside. |
+| actually / correction | So you’re taking the train to the conference tomorrow? Actually, I’m driving there because the venue is quite far from the nearest train station. | Your sister is a teacher, right? Actually, she's a nurse. |
+| actually / factual emphasis | I read the report and discussed the findings with my team, but I didn’t actually check the original data myself. | I didn't just read about sharks. I actually saw one. |
+| get / receive | When I got the keys to my new apartment, I called my parents to tell them I could finally move in. | I got a letter from my friend. |
+| get / change | It was getting dark by the time we reached the lake, so we decided to head back before we lost our way. | It's getting dark. Let's go home. |
+| get / arrive | If you get to the station before I do, wait for me near the main entrance so we can go in together. | I got to school at eight. |
+### Results
+- 9 examples per arm; all 9 chosen uses represented in both outputs (three per word; not exhaustive coverage; actually uses may overlap).
+- English word counts by example (apostrophe contractions counted as one, speaker labels excluded): 1.6.1 20, 20, 22, 22, 24, 20, 21, 22, 22; 1.6.2 11, 7, 6, 13, 10, 10, 7, 6, 6; mean 21.4 → 8.4; totals 193 → 76. Word count is descriptive, not a CEFR score or a target.
+- Qualitative check: candidate retained all three keep patterns, actual/expected/corrected facts and get object/change/arrival constructions; illustration contracts retained the essential relationships. Neither output appended a quiz or training module. Candidate vocabulary is more everyday; e.g. new/old bike, raining/walking, soup/hot. Some gloss words (continued, received, arrived) may still require learner support; no measured CEFR classification. No visual rendering, mobile/visual gate, repeated model trials, blind human scoring, or human learning/retention validation in this comparison.
+- The comparison supports the direction of the drafting change on these three words only, not general measured effectiveness. Previous actual vector rendering remains historical evidence only. Retain the old frozen materials. This follow-up's SKILL edit corrects source attribution and clarifies a nonmechanical reading of the existing difficulty rule; the above raw samples are from the exact pinned commits, not a subsequent independent replay of the source-note edit.
+- Rollback anchor: `87651da51244ce3340b801d4917059f56d031d2b` for this evidence/source-note update; `cfb65d58ca9335cef97f063dc86aa450edf75efe` for the language-difficulty rule itself. No changes to interfaces or historical examples. External callers and learner outcomes not verified. Merge remains contingent on repository gates.
