@@ -51,6 +51,83 @@ test('rejects write adapters and steps beyond the approved read scope', async ()
 });
 
 
+const fileGrant = {operation:'create', repository_full_name:'owner/repo', branch:'topic',
+  path:'docs/a.txt', message:'change file', content:'你好\n'};
+const blob = 'b'.repeat(40), commit = 'c'.repeat(40);
+
+function fileFixture(grant, overrides = {}, authorizeWrite = () => true) {
+  const core = loadWebCore();
+  const writes = [];
+  let file = grant.operation === 'create' ? null : {sha:blob,content:'old'};
+  const tools = {
+    mcp__GitHub__fetch_file: async () => file ? {structuredContent:file} :
+      {isError:true,structuredContent:{error_code:'NOT_FOUND',error_data:{status:'404'}}},
+    mcp__GitHub__fetch_commit: async () => ({result:{commit:{sha:commit,
+      repository_full_name:'owner/repo',files:[{filename:'docs/a.txt'}]}}}),
+    ['mcp__GitHub__'+grant.operation+'_file']: async args => {
+      writes.push(args);
+      file = grant.operation === 'delete' ? null : {sha:'d'.repeat(40),content:args.content};
+      return {structuredContent:{commit_sha:commit}};
+    },
+    ...overrides
+  };
+  return {writes, runner:core.webLegion(core,{tools,fileGrant:grant,authorizeWrite})};
+}
+
+test('web file grants dispatch exact conditional writes and verify at immutable commits', async () => {
+  for (const operation of ['create','update','delete']) {
+    const grant = {...fileGrant,operation};
+    if (operation !== 'create') grant.sha = blob;
+    if (operation === 'delete') delete grant.content;
+    const {runner,writes} = fileFixture(grant);
+    const result = await runner.run('authorized file task');
+    assert.equal(result.status,'VERIFIED');
+    assert.equal(result.verification.commit,commit);
+    const {operation:_,...args} = grant;
+    assert.deepEqual(JSON.parse(JSON.stringify(writes)),[args]);
+    await assert.rejects(runner.run('repeat'),/consumed/);
+    assert.equal(writes.length,1);
+  }
+});
+
+test('unauthorized, stale and ambiguous writes fail closed', async () => {
+  const denied = fileFixture(fileGrant,{},()=>false);
+  assert.equal((await denied.runner.run('task')).status,'BLOCKED');
+  assert.equal(denied.writes.length,0);
+  const stale = fileFixture({...fileGrant,operation:'update',sha:commit});
+  assert.equal((await stale.runner.run('task')).status,'CONFLICT');
+  assert.equal(stale.writes.length,0);
+  let calls = 0;
+  const lost = fileFixture(fileGrant,{mcp__GitHub__create_file:async()=>{calls++;throw Error('timeout')}});
+  assert.equal((await lost.runner.run('task')).status,'UNKNOWN');
+  await assert.rejects(lost.runner.run('repeat'),/consumed/);
+  assert.equal(calls,1);
+  const mismatch = fileFixture(fileGrant,{mcp__GitHub__fetch_commit:async()=>({commit:{sha:commit,files:[]}})});
+  assert.equal((await mismatch.runner.run('task')).status,'NOT_VERIFIED');
+});
+
+test('malformed grants and missing authority cannot dispatch', () => {
+  for (const extra of [{operation:'push'},{path:'../a'},{branch:''},{operation:'update'},
+                       {operation:'delete',sha:blob},{ref:'other'}])
+    assert.throws(()=>fileFixture({...fileGrant,...extra}),/Invalid file grant/);
+  assert.throws(()=>fileFixture(fileGrant,{},null),/missing authorizer/);
+  assert.throws(()=>fileFixture(fileGrant,{mcp__GitHub__fetch_commit:null}),/Missing GitHub/);
+});
+
+test('delete requires positive commit evidence and an explicit missing-file response',async()=>{
+  const {content,...grant} = {...fileGrant,operation:'delete',sha:blob};
+  for (const response of [{sha:blob,content}, {isError:true,structuredContent:{error_code:'FORBIDDEN'}}, {}]) {
+    const refs = [];
+    const f = fileFixture(grant,{mcp__GitHub__fetch_file:async ({ref})=>{
+      refs.push(ref);
+      return ref === grant.branch ? {sha:blob,content} : response;
+    }});
+    assert.equal((await f.runner.run('delete')).status,'NOT_VERIFIED');
+    assert.deepEqual(refs,[grant.branch,commit]);
+    assert.equal(f.writes.length,1);
+  }
+});
+
 function taskFixture(core, mode='normal') {
   const grant={repository_full_name:'owner/repo',branch:'main',prefix:'requests/',id:'web-test-001',skill:'voiceover-engineering',content:'{"text":"public"}\n',publicApproved:true};
   const sha='a'.repeat(40), path='requests/web-test-001.json';
