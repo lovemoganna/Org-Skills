@@ -1,5 +1,83 @@
 // Load these functions from byte-verified files at the same trusted Git revision.
-function webLegion({ legionHost, naturalHost }, { tools, approvedAdapters, select, verify, capabilityInfo, readTimeoutMs }) {
+function webLegion({ legionHost, naturalHost }, { tools, approvedAdapters, select, verify, capabilityInfo, readTimeoutMs, fileGrant, authorizeWrite }) {
+  // A single conditional operation, never a resumable mixed plan. Keep this
+  // inside webLegion so hosts loading only that function get the same checks.
+  if (fileGrant !== undefined) {
+    const {operation, ...args} = fileGrant;
+    const sha = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+    const text = value => typeof value === 'string' && !!value.trim();
+    const fields = ['repository_full_name','path','branch','message'];
+    if (operation !== 'create') fields.push('sha');
+    if (operation !== 'delete') fields.push('content');
+    if (!['create','update','delete'].includes(operation) ||
+        Object.keys(args).some(key => !fields.includes(key)) ||
+        !text(args.repository_full_name) || !/^[\w.-]+\/[\w.-]+$/.test(args.repository_full_name) ||
+        !text(args.branch) || !text(args.message) || !text(args.path) ||
+        /[\\\x00-\x1f]/.test(args.path) || args.path.split('/').some(p => !p || p === '.' || p === '..') ||
+        (operation !== 'create' && !sha(args.sha)) ||
+        (operation !== 'delete' && typeof args.content !== 'string') ||
+        typeof authorizeWrite !== 'function') throw Error('Invalid file grant or missing authorizer');
+    Object.freeze(args);
+    const bind = name => {
+      for (const prefix of ['mcp__GitHub__','mcp__codex_apps__github_']) {
+        const key = prefix + name;
+        if (Object.hasOwn(tools,key) && typeof tools[key] === 'function') return tools[key];
+      }
+      throw Error('Missing GitHub capability: ' + name);
+    };
+    const fetchFile = bind('fetch_file'), fetchCommit = bind('fetch_commit');
+    const write = bind(operation + '_file');
+    const {repository_full_name, path, branch} = args;
+    function unwrap(raw, allowMissing = false) {
+      const data = raw?.structuredContent ?? raw;
+      const result = data?.result ?? data;
+      if (allowMissing && data?.error_code === 'NOT_FOUND' && String(data.error_data?.status) === '404') return null;
+      if (!result || raw.isError || raw.error || data.error || result.error || result.error_code)
+        throw Error('Invalid GitHub receipt');
+      return result;
+    }
+    async function observe(ref) {
+      const file = unwrap(await fetchFile({repository_full_name,path,ref,encoding:'utf-8'}),true);
+      if (file && (!sha(file.sha) || typeof file.content !== 'string' || file.git_lfs_pointer))
+        throw Error('Incomplete file receipt');
+      return file;
+    }
+    let consumed = false;
+    return {async run(task) {
+      if (consumed) throw Error('File grant already consumed');
+      consumed = true;
+      const trace = [];
+      const outcome = (status, verification = {}) => ({route:'github.'+operation+'_file',
+        status, state:{trace}, verification});
+      let failure = 'BLOCKED', commit;
+      try {
+        if (!text(task) || await authorizeWrite(Object.freeze({task,operation,...args})) !== true)
+          return outcome('BLOCKED');
+        const before = await observe(branch);
+        trace.push({event:'PREFLIGHT',blob:before?.sha ?? null});
+        if (operation === 'create' ? before !== null : before?.sha !== args.sha)
+          return outcome('CONFLICT');
+        failure = 'UNKNOWN';
+        trace.push({event:'WRITE_DISPATCHED',operation,path,branch});
+        const receipt = unwrap(await write({...args}));
+        if (!sha(receipt.commit_sha)) return outcome('UNKNOWN');
+        commit = receipt.commit_sha;
+        failure = 'NOT_VERIFIED';
+        trace.push({event:'WRITE_RECEIVED',commit});
+        const proof = unwrap(await fetchCommit({repo_full_name:repository_full_name,commit_sha:commit})).commit;
+        if (proof?.sha !== commit || proof.files?.length !== 1 || proof.files[0].filename !== path ||
+            (proof.repository_full_name && proof.repository_full_name.toLowerCase() !== repository_full_name.toLowerCase()))
+          return outcome(failure,{commit});
+        const after = await observe(commit);
+        const passed = operation === 'delete' ? after === null :
+          after?.content === args.content && (!receipt.content_sha || receipt.content_sha === after.sha);
+        trace.push({event:'READ_BACK',passed});
+        return outcome(passed ? 'VERIFIED' : failure,{commit,path,blob:after?.sha ?? null,passed});
+      } catch (error) {
+        return outcome(failure,{commit,error:String(error)});
+      }
+    }};
+  }
   if (typeof legionHost !== 'function' || typeof naturalHost !== 'function')
     throw Error('Trusted Legion core is required');
   if (typeof select !== 'function' || typeof verify !== 'function')
