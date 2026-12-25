@@ -63,3 +63,6 @@ jobs:
 
       - name: Run web Legion read and scoped task regressions
         run: node --test skills/loop/router_v2/tests/test_web_legion.js
+
+      - name: Run semantic video shot plan regression
+        run: node --test skills/video-production-loop/tests/shot-plan.test.mjs

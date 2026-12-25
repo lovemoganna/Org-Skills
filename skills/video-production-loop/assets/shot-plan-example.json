@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "fps": 30,
+  "totalFrames": 120,
+  "audioMode": "narration",
+  "audioRef": "audio/example.wav (synthetic fixture only)",
+  "alignmentRef": "alignment/example.json (synthetic fixture only)",
+  "beats": [
+    {
+      "id": "b1",
+      "start": 0,
+      "end": 60,
+      "message": "UTXO 作为输入被整体消耗",
+      "evidence": "概念示意；非真实交易"
+    },
+    {
+      "id": "b2",
+      "start": 60,
+      "end": 120,
+      "message": "输出包含付款与可能的找零",
+      "evidence": "概念示意；忽略手续费"
+    }
+  ],
+  "shots": [
+    {
+      "id": "s1",
+      "start": 0,
+      "end": 60,
+      "purpose": "解释输入消耗",
+      "visual": "输入节点消失并连接交易节点",
+      "renderer": "remotion-custom",
+      "recipe": "utxo-flow",
+      "camera": {
+        "movement": "static",
+        "subject": "输入节点",
+        "startFraming": "wide",
+        "endFraming": "wide",
+        "speed": "hold"
+      },
+      "cues": [
+        {
+          "beatId": "b1",
+          "frame": 12,
+          "action": "高亮并消耗输入"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "start": 60,
+      "end": 120,
+      "purpose": "解释输出",
+      "visual": "从交易节点分出两个输出",
+      "renderer": "remotion-custom",
+      "recipe": "utxo-flow",
+      "camera": {
+        "movement": "dolly-in",
+        "subject": "输出节点",
+        "startFraming": "wide",
+        "endFraming": "detail",
+        "speed": "ease-in-out"
+      },
+      "cues": [
+        {
+          "beatId": "b2",
+          "frame": 72,
+          "action": "逐步显示付款与找零"
+        }
+      ]
+    }
+  ]
+}
