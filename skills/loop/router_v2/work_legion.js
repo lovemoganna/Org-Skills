@@ -138,7 +138,7 @@ function workLegion(tools, config) {
       catalog, select:config.select || native("select"),
       analyze:config.analyze || native("analyze"), verify:config.verify || native("verify"),
       readSkill:item => call("work_session.py",["skill",item.path,item.source_sha256]),
-      capabilityInfo:info
+      capabilityInfo:info, governance:config.governance
     }).run(task,{state:saved.state || undefined,id:config.id});
   }};
 }
